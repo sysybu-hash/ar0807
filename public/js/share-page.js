@@ -58,6 +58,15 @@ function renderShareBody(c) {
   const ex = c.extra && typeof c.extra === "object" ? c.extra : {};
   const t = c.docType || "installation";
   let extraHtml = "";
+  if (t === "letter") {
+    // מכתב חופשי: לכבוד, הנדון וגוף המכתב
+    const nl2br = (s) => escapeHtml(String(s || "").trim()).replace(/\n/g, "<br>");
+    return `
+      ${ex.recipient ? `<p><strong>לכבוד</strong><br>${nl2br(ex.recipient)}</p>` : ""}
+      ${ex.subject ? `<p style="text-align:center;font-weight:800;text-decoration:underline;margin:1rem 0">הנדון: ${escapeHtml(ex.subject)}</p>` : ""}
+      <div style="line-height:1.8">${nl2br(ex.body || c.notes || "")}</div>
+      <p style="margin-top:1.25rem">${nl2br(ex.closing || "בברכה,")}</p>`;
+  }
   if (t === "portable") {
     const rows = (ex.appliances || [])
       .map(
@@ -161,8 +170,8 @@ if (!token) {
           <div style="margin-top:0.35rem;font-size:1.05rem;font-weight:800;color:#b45309;">רישיון ${escapeHtml(ins.licenseNo || "—")}</div>
           ${ins.phone ? `<div style="margin-top:0.35rem;font-size:0.95rem;">טלפון: ${escapeHtml(ins.phone)}</div>` : ""}
         </div>
-        <p><strong>שם מתקן:</strong> ${escapeHtml(c.facilityName)}</p>
-        <p><strong>כתובת:</strong> ${escapeHtml(c.address || "")}</p>
+        ${c.docType === "letter" ? "" : `<p><strong>שם מתקן:</strong> ${escapeHtml(c.facilityName)}</p>
+        <p><strong>כתובת:</strong> ${escapeHtml(c.address || "")}</p>`}
         ${renderShareBody(c)}
       `;
       pdfLink.href = `/api/share/${encodeURIComponent(token)}/pdf`;

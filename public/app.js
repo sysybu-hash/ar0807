@@ -932,7 +932,12 @@ function renderHomeProcess(hc) {
   const titleEl = $("homeProcessTitle");
   const stepsEl = $("homeProcessSteps");
   if (!section || !stepsEl) return;
-  const steps = [hc.step1, hc.step2, hc.step3, hc.step4].filter((s) => s && String(s).trim());
+  let steps = [hc.step1, hc.step2, hc.step3, hc.step4].filter((s) => s && String(s).trim());
+  // הגדרות שנשמרו עם שלבים ריקים דרסו את ברירת המחדל והשאירו קופסה ריקה — חוזרים לשלבי ברירת המחדל
+  if (steps.length === 0) {
+    const d = DEFAULT_HOME_CONTENT;
+    steps = [d.step1, d.step2, d.step3, d.step4];
+  }
   const hasContent = steps.length > 0 || (hc.processTitle && String(hc.processTitle).trim());
   section.classList.toggle("hidden", !hasContent);
   if (!hasContent) return;
@@ -940,7 +945,7 @@ function renderHomeProcess(hc) {
   stepsEl.innerHTML = steps
     .map(
       (text, i) =>
-        `<li class="home-process__step"><span class="home-process__step-num">${String(i + 1).padStart(2, "0")}</span><span class="home-process__step-text">${escapeHtml(String(text).trim())}</span></li>`
+        `<li class="home-process__step hx-step"><span class="home-process__step-num hx-step__num" aria-hidden="true">${String(i + 1).padStart(2, "0")}</span><span class="home-process__step-text hx-step__text">${escapeHtml(String(text).trim())}</span></li>`
     )
     .join("");
 }
@@ -956,10 +961,16 @@ function renderHomeTrust(hc) {
   ].filter((x) => x.title?.trim() || x.text?.trim());
   section.classList.toggle("hidden", items.length === 0);
   if (items.length === 0) return;
+  // סמלים קבועים לכל יתרון (ניסיון, תקן, שירות אישי) — קישוט בלבד
+  const trustIcons = [
+    '<path d="M12 8v4l3 2"/><circle cx="12" cy="12" r="9"/>',
+    '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/>',
+    '<path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',
+  ];
   grid.innerHTML = items
     .map(
-      (x) =>
-        `<article class="home-trust-ed__item"><h4 class="home-trust-ed__title">${escapeHtml(String(x.title || "").trim())}</h4><p class="home-trust-ed__text">${escapeHtml(String(x.text || "").trim())}</p></article>`
+      (x, i) =>
+        `<article class="home-trust-ed__item hx-trust__item"><span class="hx-trust__icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${trustIcons[i % trustIcons.length]}</svg></span><h4 class="home-trust-ed__title hx-trust__title">${escapeHtml(String(x.title || "").trim())}</h4><p class="home-trust-ed__text hx-trust__text">${escapeHtml(String(x.text || "").trim())}</p></article>`
     )
     .join("");
 }

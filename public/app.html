@@ -42,7 +42,7 @@
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
         <path d="M12 2a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm0 6c-1.1 0-2.3.6-3.1 1.6L7 13h2l1-2v9h2v-5h2v5h2V11l1 2h2l-1.9-3.4C15.3 8.6 14.1 8 13 8h-1z"/>
       </svg>
-      נגישות
+      <span class="fab-label">נגישות</span>
     </button>
     <div id="accessPanel" class="access-panel hidden" role="group" aria-label="אפשרויות נגישות">
 
@@ -151,223 +151,255 @@
     <!-- ============================================================
          HOME SECTION
          ============================================================ -->
-    <section id="section-home" class="home-page home-page--editorial" aria-label="דף הבית">
+    <section id="section-home" class="home-page home-page--editorial hx" aria-label="דף הבית">
 
-      <!-- HERO — editorial asymmetric -->
-      <div class="home-hero-ed reveal-up" role="region" aria-label="כותרת ראשית">
-        <div class="home-hero-ed__bg" aria-hidden="true"></div>
-        <div class="home-hero-ed__card">
-          <p class="home-hero__kicker">
-            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" width="14" height="14" aria-hidden="true"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
-            <span id="homeHeroKickerText">חשמלאי מוסמך · שירות אישי ומקצועי</span>
-          </p>
-          <h2 id="homeHeroTitle" class="home-hero__title">רובינשטיין חשמל
+      <!-- גיבור: כותרת ראשית, קריאה לפעולה ותמונה ממוסגרת (מותג נייבי + כתום) -->
+      <div class="hx-hero reveal-up" role="region" aria-label="כותרת ראשית">
+        <div class="hx-hero__bg" aria-hidden="true">
+          <span class="hx-hero__grid"></span>
+          <span class="hx-hero__glow hx-hero__glow--a"></span>
+          <span class="hx-hero__glow hx-hero__glow--b"></span>
+          <svg class="hx-hero__bolt" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+        </div>
+
+        <div class="hx-hero__inner">
+          <div class="hx-hero__content">
+            <p class="home-hero__kicker hx-kicker">
+              <span class="hx-kicker__dot" aria-hidden="true"></span>
+              <span id="homeHeroKickerText">חשמלאי מוסמך · שירות אישי ומקצועי</span>
+            </p>
+            <h2 id="homeHeroTitle" class="home-hero__title hx-hero__title">רובינשטיין חשמל
 חשמל מקצועי, בטוח ומדויק</h2>
-          <p id="homeHeroSubtitle" class="home-hero__subtitle">
-            בדיקות תקינות, לוחות חשמל, איתור תקלות ושדרוגים — עם תיעוד מלא, עמידה בתקן IEC ובדרישות רשות החשמל, ושירות אישי לבית, לעסק ולמשרד.
-          </p>
-          <div id="homeHeroChips" class="home-hero__chips" aria-label="אזורי פעילות"></div>
-          <div class="home-hero__actions">
-            <a id="whatsappTopLink" class="btn-gold" href="#" target="_blank" rel="noopener noreferrer" aria-label="פתיחת שיחת WhatsApp לקבלת הצעת מחיר">
-              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" width="18" height="18" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413z"/></svg>
-              <span id="whatsappTopText">הצעת מחיר ב-WhatsApp</span>
-            </a>
-            <button id="homePrimaryCta" class="btn-outline-navy" data-go-portal type="button" aria-label="כניסה לאזור האישי">
-              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="16" height="16" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-              <span id="homePrimaryText">כניסה לאזור אישי</span>
-            </button>
+            <p id="homeHeroSubtitle" class="home-hero__subtitle hx-hero__subtitle">
+              בדיקות תקינות, לוחות חשמל, איתור תקלות ושדרוגים — עם תיעוד מלא, עמידה בתקן IEC ובדרישות רשות החשמל, ושירות אישי לבית, לעסק ולמשרד.
+            </p>
+            <div id="homeHeroChips" class="home-hero__chips hx-hero__chips" aria-label="אזורי פעילות"></div>
+            <div class="home-hero__actions hx-hero__actions">
+              <a id="whatsappTopLink" class="btn-gold hx-btn hx-btn--primary" href="#" target="_blank" rel="noopener noreferrer" aria-label="פתיחת שיחת WhatsApp לקבלת הצעת מחיר">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" width="20" height="20" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413z"/></svg>
+                <span id="whatsappTopText">הצעת מחיר ב-WhatsApp</span>
+              </a>
+              <button id="homePrimaryCta" class="btn-outline-navy hx-btn hx-btn--ghost" data-go-portal type="button" aria-label="כניסה לאזור האישי">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="18" height="18" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                <span id="homePrimaryText">כניסה לאזור אישי</span>
+              </button>
+            </div>
+            <ul class="hx-hero__assure" aria-label="התחייבויות השירות">
+              <li><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>חשמלאי מוסמך</li>
+              <li><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>עבודה לפי התקן</li>
+              <li><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>תיעוד ואישורים מלאים</li>
+            </ul>
+          </div>
+
+          <!-- צד חזותי: תמונה ממוסגרת ותגיות צפות (קישוטי בלבד) -->
+          <div class="hx-hero__visual" aria-hidden="true">
+            <div class="hx-hero__ring"></div>
+            <div class="hx-hero__art">
+              <div class="hx-emblem">
+                <span class="hx-emblem__r">R</span>
+                <svg class="hx-emblem__bolt" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+              </div>
+              <div class="hx-certcard">
+                <div class="hx-certcard__head"><span>אישור תקינות מתקן חשמל</span><small>מס' 2026-045</small></div>
+                <ul class="hx-certcard__rows">
+                  <li><span>לולאת תקלה</span><b><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></b></li>
+                  <li><span>בידוד L-PE / N-PE</span><b><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></b></li>
+                  <li><span>מפסק פחת — זמן ניתוק</span><b><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></b></li>
+                  <li><span>רציפות הארקה</span><b><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></b></li>
+                </ul>
+                <div class="hx-certcard__ok">תקין — המתקן מאושר לשימוש</div>
+              </div>
+            </div>
+            <div class="hx-float hx-float--top">
+              <span class="hx-logo"><span>R</span><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg></span>
+              <span class="hx-float__text"><strong>חשמלאי מוסמך</strong><small>שירות אישי ומקצועי</small></span>
+            </div>
+            <div class="hx-float hx-float--bottom">
+              <span class="hx-float__icon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg></span>
+              <span class="hx-float__text"><strong>עבודה לפי התקן</strong><small>IEC 60364 · רשות החשמל</small></span>
+            </div>
           </div>
         </div>
       </div>
 
-      <div class="home-ed-divider" aria-hidden="true"></div>
-
-      <!-- BENTO — services, stats, gallery teasers, info -->
-      <section class="home-bento reveal-up reveal-up-delay-1" aria-label="שירותים ומידע">
-        <div class="section-header-ed">
-          <span id="homeSectionServicesKicker" class="section-kicker">מה אנחנו עושים</span>
-          <h3 id="homeSectionServicesTitle" class="section-title">שירותי חשמל מקצה לקצה</h3>
-          <p id="homeSectionServicesSub" class="section-subtitle">מבדיקת תקינות ועד שדרוג הלוח — הכל תחת אחריות מקצועית של רובינשטיין חשמל.</p>
+      <!-- רצועת נתונים צפה מתחת לגיבור -->
+      <div id="homeStatsBento" class="hx-stats reveal-up reveal-up-delay-1" role="region" aria-label="נתוני ניסיון">
+        <div class="hx-stats__item">
+          <span class="hx-stats__num" dir="ltr">15+</span>
+          <span class="hx-stats__label">שנות ניסיון בשטח</span>
         </div>
-        <div id="homeBentoGrid" class="home-bento__grid">
+        <div class="hx-stats__item">
+          <span class="hx-stats__num" dir="ltr">500+</span>
+          <span class="hx-stats__label">פרויקטים הושלמו</span>
+        </div>
+        <div class="hx-stats__item">
+          <span class="hx-stats__num" dir="ltr">100%</span>
+          <span class="hx-stats__label">מחויבות לתקן ובטיחות</span>
+        </div>
+        <div class="hx-stats__item">
+          <span class="hx-stats__num" dir="ltr">IEC</span>
+          <span class="hx-stats__label">בדיקות ואישורים לפי התקן</span>
+        </div>
+      </div>
 
-          <article class="home-bento__card home-bento__card--service" role="listitem">
-            <div class="home-bento__icon" aria-hidden="true">
+      <!-- שירותים: כרטיסי זכוכית ותמונות -->
+      <section class="hx-services home-bento reveal-up reveal-up-delay-1" aria-label="שירותים ומידע">
+        <div class="hx-head">
+          <span id="homeSectionServicesKicker" class="hx-head__kicker">מה אנחנו עושים</span>
+          <h3 id="homeSectionServicesTitle" class="hx-head__title">שירותי חשמל מקצה לקצה</h3>
+          <p id="homeSectionServicesSub" class="hx-head__sub">מבדיקת תקינות ועד שדרוג הלוח — הכל תחת אחריות מקצועית של רובינשטיין חשמל.</p>
+        </div>
+        <div id="homeBentoGrid" class="hx-bento">
+
+          <article class="hx-service">
+            <span class="hx-service__num" aria-hidden="true">01</span>
+            <div class="hx-service__icon" aria-hidden="true">
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
             </div>
-            <h4 id="homeFeatureTitle1" class="home-bento__card-title">בדיקות תקינות חשמל</h4>
-            <p id="homeFeatureText1" class="home-bento__card-text">בדיקות מקיפות והנפקת אישורים מקצועיים לפי דרישות תקן ישראלי ואירופאי IEC 60364.</p>
+            <h4 id="homeFeatureTitle1" class="hx-service__title">בדיקות תקינות חשמל</h4>
+            <p id="homeFeatureText1" class="hx-service__text">בדיקות מקיפות והנפקת אישורים מקצועיים לפי דרישות תקן ישראלי ואירופאי IEC 60364.</p>
           </article>
 
-          <article class="home-bento__card home-bento__card--service" role="listitem">
-            <div class="home-bento__icon" aria-hidden="true">
+          <article class="hx-service">
+            <span class="hx-service__num" aria-hidden="true">02</span>
+            <div class="hx-service__icon" aria-hidden="true">
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
             </div>
-            <h4 id="homeFeatureTitle2" class="home-bento__card-title">איתור ותיקון תקלות</h4>
-            <p id="homeFeatureText2" class="home-bento__card-text">אבחון מדויק וטיפול מהיר בתקלות חשמל בבית ובעסק — עם ציוד מדידה מתקדם ופתרון ביום הפנייה.</p>
+            <h4 id="homeFeatureTitle2" class="hx-service__title">איתור ותיקון תקלות</h4>
+            <p id="homeFeatureText2" class="hx-service__text">אבחון מדויק וטיפול מהיר בתקלות חשמל בבית ובעסק — עם ציוד מדידה מתקדם ופתרון ביום הפנייה.</p>
           </article>
 
-          <article class="home-bento__card home-bento__card--service" role="listitem">
-            <div class="home-bento__icon" aria-hidden="true">
-              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+          <article class="hx-service">
+            <span class="hx-service__num" aria-hidden="true">03</span>
+            <div class="hx-service__icon" aria-hidden="true">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="8" y2="10"/><line x1="12" y1="6" x2="12" y2="10"/><line x1="16" y1="6" x2="16" y2="10"/><line x1="8" y1="14" x2="16" y2="14"/><line x1="8" y1="18" x2="13" y2="18"/></svg>
             </div>
-            <h4 id="homeFeatureTitle3" class="home-bento__card-title">שדרוג ותחזוקה</h4>
-            <p id="homeFeatureText3" class="home-bento__card-text">שדרוג לוחות ותשתיות חשמל, תחזוקה תקופתית ושיפור בטיחות — התאמה לדרישות רשות החשמל.</p>
+            <h4 id="homeFeatureTitle3" class="hx-service__title">שדרוג ותחזוקה</h4>
+            <p id="homeFeatureText3" class="hx-service__text">שדרוג לוחות ותשתיות חשמל, תחזוקה תקופתית ושיפור בטיחות — התאמה לדרישות רשות החשמל.</p>
           </article>
 
-          <div id="homeStatsBento" class="home-bento__card home-bento__card--stats" role="region" aria-label="נתוני ניסיון">
-            <div class="home-bento__stats-grid">
-              <div>
-                <span class="home-bento__stat-num">15+</span>
-                <span class="home-bento__stat-label">שנות ניסיון בשטח</span>
-              </div>
-              <div>
-                <span class="home-bento__stat-num">500+</span>
-                <span class="home-bento__stat-label">פרויקטים הושלמו</span>
-              </div>
-              <div>
-                <span class="home-bento__stat-num">100%</span>
-                <span class="home-bento__stat-label">מחויבות לתקן ובטיחות</span>
-              </div>
-            </div>
+          
+
+          
+
+          <div id="homeBentoServiceArea" class="hx-info hidden" role="region" aria-label="אזור שירות">
+            <span class="hx-info__label">אזור שירות</span>
+            <div id="publicServiceArea" class="hx-info__body"></div>
           </div>
 
-          <button type="button" class="home-bento__card home-bento__card--gallery gallery-card"
-                  data-gallery-src="/images/home-showcase-2.png"
-                  data-gallery-alt="חשמלאי מוסמך בבדיקה מקצועית"
-                  aria-label="הצג תמונה: בדיקות תקינות בשטח">
-            <img class="home-bento__gallery-img" src="/images/home-showcase-2.png" alt="" loading="lazy" decoding="async" width="400" height="160" />
-            <span id="homeGalleryLabel2" class="home-bento__gallery-label">בדיקות תקינות בשטח</span>
-          </button>
-
-          <button type="button" class="home-bento__card home-bento__card--gallery gallery-card"
-                  data-gallery-src="/images/home-showcase-3.png"
-                  data-gallery-alt="תאורה וחשמל במגורים מודרניים"
-                  aria-label="הצג תמונה: תאורה וחשמל במגורים">
-            <img class="home-bento__gallery-img" src="/images/home-showcase-3.png" alt="" loading="lazy" decoding="async" width="400" height="160" />
-            <span id="homeGalleryLabel3" class="home-bento__gallery-label">תאורה וחשמל במגורים</span>
-          </button>
-
-          <div id="homeBentoServiceArea" class="home-bento__card home-bento__card--info hidden" role="region" aria-label="אזור שירות">
-            <span class="home-bento__info-label">אזור שירות</span>
-            <div id="publicServiceArea" class="home-bento__info-body"></div>
+          <div id="homeBentoEmergency" class="hx-info hx-info--accent hidden" role="region" aria-label="חירום וזמינות">
+            <span class="hx-info__label">חירום / זמינות</span>
+            <div id="publicEmergency" class="hx-info__body"></div>
           </div>
 
-          <div id="homeBentoEmergency" class="home-bento__card home-bento__card--info home-bento__card--info--blue hidden" role="region" aria-label="חירום וזמינות">
-            <span class="home-bento__info-label">חירום / זמינות</span>
-            <div id="publicEmergency" class="home-bento__info-body"></div>
-          </div>
-
-          <div id="homeBentoCompliance" class="home-bento__card home-bento__card--info hidden" role="region" aria-label="אמון ותקינות">
-            <span class="home-bento__info-label">אמון ותקינות</span>
-            <div id="publicCompliance" class="home-bento__info-body"></div>
+          <div id="homeBentoCompliance" class="hx-info hidden" role="region" aria-label="אמון ותקינות">
+            <span class="hx-info__label">אמון ותקינות</span>
+            <div id="publicCompliance" class="hx-info__body"></div>
           </div>
 
         </div>
       </section>
 
-      <!-- PROCESS -->
-      <section id="homeProcessSection" class="home-process reveal-up reveal-up-delay-2" aria-label="תהליך העבודה">
-        <div class="section-header-ed">
-          <span class="section-kicker">תהליך</span>
-          <h3 id="homeProcessTitle" class="section-title">איך זה עובד</h3>
+      <!-- תהליך העבודה: ציר זמן על רקע כהה -->
+      <section id="homeProcessSection" class="hx-process reveal-up reveal-up-delay-2" aria-label="תהליך העבודה">
+        <div class="hx-process__bg" aria-hidden="true"></div>
+        <div class="hx-head hx-head--light">
+          <span class="hx-head__kicker">תהליך</span>
+          <h3 id="homeProcessTitle" class="hx-head__title">איך זה עובד</h3>
+          <p class="hx-head__sub">צעדים ברורים ושקופים — מהשיחה הראשונה ועד מסירה בטוחה.</p>
         </div>
-        <ol id="homeProcessSteps" class="home-process__steps"></ol>
+        <ol id="homeProcessSteps" class="hx-steps"></ol>
       </section>
 
-      <!-- TRUST -->
-      <section id="homeTrustSection" class="home-trust-ed reveal-up reveal-up-delay-2" aria-label="למה לבחור בנו">
-        <div class="section-header-ed">
-          <span class="section-kicker">יתרונות</span>
-          <h3 class="section-title">למה לבחור בנו</h3>
+      <!-- למה לבחור בנו -->
+      <section id="homeTrustSection" class="hx-trust reveal-up reveal-up-delay-2" aria-label="למה לבחור בנו">
+        <div class="hx-head">
+          <span class="hx-head__kicker">יתרונות</span>
+          <h3 class="hx-head__title">למה לבחור בנו</h3>
         </div>
-        <div id="homeTrustGrid" class="home-trust-ed__grid"></div>
+        <div id="homeTrustGrid" class="hx-trust__grid"></div>
       </section>
 
-      <!-- GALLERY (full) -->
-      <section class="home-gallery-ed reveal-up reveal-up-delay-3" aria-label="גלריית עבודות">
-        <div class="section-header-ed">
-          <span id="homeSectionGalleryKicker" class="section-kicker">בשטח</span>
-          <h3 id="homeSectionGalleryTitle" class="section-title">עבודות שנראות כמו שצריך</h3>
-          <p id="homeSectionGallerySub" class="section-subtitle">לוחות מסודרים, בדיקות מדויקות ותאורה נקייה — הדברים הקטנים שעושים את ההבדל.</p>
+      <!-- גלריית עבודות -->
+      <section class="hx-gallery reveal-up reveal-up-delay-3" aria-label="גלריית עבודות">
+        <div class="hx-head">
+          <span id="homeSectionGalleryKicker" class="hx-head__kicker">בשטח</span>
+          <h3 id="homeSectionGalleryTitle" class="hx-head__title">עבודות שנראות כמו שצריך</h3>
+          <p id="homeSectionGallerySub" class="hx-head__sub">לוחות מסודרים, בדיקות מדויקות ותאורה נקייה — הדברים הקטנים שעושים את ההבדל.</p>
         </div>
-        <div class="gallery-grid" role="list">
+        <div class="hx-gallery__grid" role="list">
 
-          <button type="button" class="gallery-card" role="listitem"
+          <button type="button" class="hx-shot hx-shot--lead gallery-card" role="listitem"
                   data-gallery-src="/images/home-showcase-1.png"
                   data-gallery-alt="לוח חשמל מדוגם ומסודר"
                   aria-label="הצג תמונה מוגדלת: לוח חשמל מדוגם">
-            <div class="gallery-card__img-wrap">
-              <img src="/images/home-showcase-1.png"
-                   alt="לוח חשמל מדוגם ומסודר עם מפסקים ואוטומטים" loading="lazy" decoding="async"
-                   width="700" height="260" />
-              <div class="gallery-card__overlay" aria-hidden="true"></div>
-              <span class="gallery-card__badge" aria-hidden="true">לוחות חשמל</span>
-            </div>
-            <div class="gallery-card__body">
-              <h4 id="homeGalleryLabel1" class="gallery-card__title">לוח חשמל מסודר ומקצועי</h4>
-              <p class="gallery-card__text">התקנה ותכנון לוחות תקניים עם הגנות מתאימות, סידור כבלים נקי ועמידה בתקן — בדיוק כמו שצריך לראות בביקורת.</p>
-            </div>
+            <img class="hx-shot__img" src="/images/home-showcase-1.png"
+                 alt="לוח חשמל מדוגם ומסודר עם מפסקים ואוטומטים" loading="lazy" decoding="async"
+                 width="700" height="700" />
+            <span class="hx-shot__badge" aria-hidden="true">לוחות חשמל</span>
+            <span class="hx-shot__body">
+              <span id="homeGalleryLabel1" class="hx-shot__title">לוח חשמל מסודר ומקצועי</span>
+              <span class="hx-shot__text">התקנה ותכנון לוחות תקניים עם הגנות מתאימות, סידור כבלים נקי ועמידה בתקן — בדיוק כמו שצריך לראות בביקורת.</span>
+            </span>
           </button>
 
-          <button type="button" class="gallery-card" role="listitem"
-                  data-gallery-src="/images/home-showcase-2.png"
-                  data-gallery-alt="חשמלאי מוסמך בבדיקה מקצועית"
-                  aria-label="הצג תמונה מוגדלת: חשמלאי בודק לוח חשמל">
-            <div class="gallery-card__img-wrap">
-              <img src="/images/home-showcase-2.png"
-                   alt="חשמלאי מוסמך בודק לוח חשמל במשרד מודרני" loading="lazy" decoding="async"
-                   width="700" height="260" />
-              <div class="gallery-card__overlay" aria-hidden="true"></div>
-              <span class="gallery-card__badge" aria-hidden="true">בדיקות תקינות</span>
-            </div>
-            <div class="gallery-card__body">
-              <h4 class="gallery-card__title">בדיקות תקינות בשטח</h4>
-              <p class="gallery-card__text">בדיקה שיטתית, תיעוד ממצאים והנפקת אישור תקינות — שקט נפשי לדיירים ולמוסדות.</p>
-            </div>
-          </button>
+          <article class="hx-shot hx-shot--art" role="listitem">
+            <span class="hx-shot__art" aria-hidden="true">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="8.5 12 11 14.5 15.5 9.5"/></svg>
+            </span>
+            <span class="hx-shot__badge" aria-hidden="true">בדיקות תקינות</span>
+            <span class="hx-shot__body">
+              <span id="homeGalleryLabel2" class="hx-shot__title">בדיקות תקינות בשטח</span>
+              <span class="hx-shot__text">בדיקה שיטתית, תיעוד ממצאים והנפקת אישור תקינות — שקט נפשי לדיירים ולמוסדות.</span>
+            </span>
+          </article>
 
-          <button type="button" class="gallery-card" role="listitem"
+          <button type="button" class="hx-shot gallery-card" role="listitem"
                   data-gallery-src="/images/home-showcase-3.png"
                   data-gallery-alt="תאורה וחשמל במגורים מודרניים"
                   aria-label="הצג תמונה מוגדלת: עבודות חשמל ותאורה">
-            <div class="gallery-card__img-wrap">
-              <img src="/images/home-showcase-3.png"
-                   alt="חלל מגורים מודרני עם תאורת LED ועיצוב נקי" loading="lazy" decoding="async"
-                   width="700" height="260" />
-              <div class="gallery-card__overlay" aria-hidden="true"></div>
-              <span class="gallery-card__badge" aria-hidden="true">תאורה ומגורים</span>
-            </div>
-            <div class="gallery-card__body">
-              <h4 class="gallery-card__title">תאורה וחשמל במגורים</h4>
-              <p class="gallery-card__text">LED, נקודות חשמל ותכנון נקי — נראות פרימיום וחיסכון באנרגיה לאורך שנים.</p>
-            </div>
+            <img class="hx-shot__img" src="/images/home-showcase-3.png"
+                 alt="חלל מגורים מודרני עם תאורת LED ועיצוב נקי" loading="lazy" decoding="async"
+                 width="700" height="400" />
+            <span class="hx-shot__badge" aria-hidden="true">תאורה ומגורים</span>
+            <span class="hx-shot__body">
+              <span id="homeGalleryLabel3" class="hx-shot__title">תאורה וחשמל במגורים</span>
+              <span class="hx-shot__text">LED, נקודות חשמל ותכנון נקי — נראות פרימיום וחיסכון באנרגיה לאורך שנים.</span>
+            </span>
           </button>
 
         </div>
       </section>
 
-      <!-- FAQ PREVIEW -->
-      <section id="homeFaqPreview" class="home-faq-preview reveal-up hidden" aria-label="שאלות נפוצות">
-        <div class="section-header-ed">
-          <span class="section-kicker">שאלות נפוצות</span>
-          <h3 class="section-title">לפני שמתקשרים</h3>
+      <!-- שאלות נפוצות (מוצג רק כשיש שאלות בהגדרות) -->
+      <section id="homeFaqPreview" class="hx-faq home-faq-preview reveal-up hidden" aria-label="שאלות נפוצות">
+        <div class="hx-head">
+          <span class="hx-head__kicker">שאלות נפוצות</span>
+          <h3 class="hx-head__title">לפני שמתקשרים</h3>
         </div>
         <div id="homeFaqPreviewList" class="home-faq-preview__list"></div>
         <button id="homeFaqPreviewMore" type="button" class="btn-secondary home-faq-preview__more" data-section="faq">כל השאלות והתשובות</button>
       </section>
 
-      <!-- CTA -->
-      <div class="cta-banner cta-banner--editorial reveal-up" role="complementary" aria-label="קריאה לפעולה">
-        <div class="cta-banner__inner">
-          <h3 id="homeCtaTitle" class="cta-banner__title">רוצים הצעת מחיר או בדיקת תקינות?</h3>
-          <p id="homeCtaSubtitle" class="cta-banner__subtitle">נשמח לשמוע על הפרויקט — מענה מהיר ב-WhatsApp או דרך צור קשר.</p>
-          <div class="cta-banner__actions">
-            <a id="whatsappBannerLink" class="btn-gold" href="#" target="_blank" rel="noopener noreferrer" aria-label="פתח שיחת WhatsApp">
-              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" width="18" height="18" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413z"/></svg>
+      <!-- קריאה לפעולה מסכמת -->
+      <div class="hx-cta reveal-up" role="complementary" aria-label="קריאה לפעולה">
+        <div class="hx-cta__bg" aria-hidden="true">
+          <svg class="hx-cta__bolt" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+        </div>
+        <div class="hx-cta__inner">
+          <span class="hx-cta__kicker">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" width="14" height="14" aria-hidden="true"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+            מענה מהיר ואישי
+          </span>
+          <h3 id="homeCtaTitle" class="hx-cta__title">רוצים הצעת מחיר או בדיקת תקינות?</h3>
+          <p id="homeCtaSubtitle" class="hx-cta__subtitle">נשמח לשמוע על הפרויקט — מענה מהיר ב-WhatsApp או דרך צור קשר.</p>
+          <div class="hx-cta__actions">
+            <a id="whatsappBannerLink" class="btn-gold hx-btn hx-btn--primary hx-btn--lg" href="#" target="_blank" rel="noopener noreferrer" aria-label="פתח שיחת WhatsApp">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" width="20" height="20" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413z"/></svg>
               דברו איתנו ב-WhatsApp
             </a>
-            <button class="btn-outline-white" data-go-portal type="button" aria-label="כניסה לאזור האישי">
+            <button class="btn-outline-white hx-btn hx-btn--ghost" data-go-portal type="button" aria-label="כניסה לאזור האישי">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="18" height="18" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
               כניסה לאזור אישי
             </button>
           </div>
@@ -688,7 +720,7 @@
               <div class="filter-bar cert-page__filters" role="search" aria-label="סינון מסמכים">
                 <div><label for="docsSearchInput" class="lbl">חיפוש</label><input id="docsSearchInput" class="inp" placeholder="שם מתקן / כתובת / מספר" aria-label="חיפוש מסמכים" /></div>
                 <div><label for="docsStatusFilter" class="lbl">סטטוס</label><select id="docsStatusFilter" class="inp" aria-label="סינון לפי סטטוס"><option value="">כל הסטטוסים</option><option value="draft">טיוטה</option><option value="final">סופי</option></select></div>
-                <div><label for="docsTypeFilter" class="lbl">סוג</label><select id="docsTypeFilter" class="inp select" aria-label="סינון לפי סוג"><option value="">כל הסוגים</option><option value="installation">אישור תקינות מתקן</option><option value="portable">אישור תקינות צרכנים מטלטלים</option><option value="ev_charging">אישור תקינות עמדת טעינה</option><option value="water_heater">אישור ויסות טמפרטורת מים חמים</option></select></div>
+                <div><label for="docsTypeFilter" class="lbl">סוג</label><select id="docsTypeFilter" class="inp select" aria-label="סינון לפי סוג"><option value="">כל הסוגים</option><option value="installation">אישור תקינות מתקן</option><option value="portable">אישור תקינות צרכנים מטלטלים</option><option value="ev_charging">אישור תקינות עמדת טעינה</option><option value="water_heater">אישור ויסות טמפרטורת מים חמים</option><option value="letter">מכתב / מסמך חופשי</option></select></div>
               </div>
 
               <div class="cert-page__layout">
@@ -708,17 +740,31 @@
                             <option value="installation">אישור תקינות מתקן</option>
                             <option value="portable">אישור תקינות צרכנים מטלטלים</option>
                             <option value="ev_charging">אישור תקינות עמדת טעינה</option>
-                            <option value="water_heater">אישור ויסות טמפרטורת מים חמים</option>
+                            <option value="water_heater">אישור ויסות טמפרטורת מים חמים</option><option value="letter">מכתב / מסמך חופשי</option>
                           </select>
                         </div>
                         <div>
                           <label for="docWorkflowStatus" class="lbl">סטטוס</label>
                           <select id="docWorkflowStatus" class="inp select"><option value="draft">טיוטה</option><option value="final">סופי</option></select>
                         </div>
-                        <div><label for="docFacilityName" class="lbl">שם מתקן / אתר *</label><input id="docFacilityName" class="inp" aria-required="true" /></div>
-                        <div><label for="docAddress" class="lbl">כתובת</label><input id="docAddress" class="inp" /></div>
-                        <div><label for="docInspectionDate" class="lbl">תאריך בדיקה</label><input id="docInspectionDate" type="date" class="inp" /></div>
-                        <div class="col-span-2"><label for="docNotes" class="lbl">מסקנות והערות</label><textarea id="docNotes" class="inp" rows="3"></textarea></div>
+                        <div data-hide-for-letter><label for="docFacilityName" class="lbl">שם מתקן / אתר *</label><input id="docFacilityName" class="inp" aria-required="true" /></div>
+                        <div data-hide-for-letter><label for="docAddress" class="lbl">כתובת</label><input id="docAddress" class="inp" /></div>
+                        <div data-hide-for-letter><label for="docInspectionDate" class="lbl">תאריך בדיקה</label><input id="docInspectionDate" type="date" class="inp" /></div>
+                        <div class="col-span-2" data-hide-for-letter><label for="docNotes" class="lbl">מסקנות והערות</label><textarea id="docNotes" class="inp" rows="3"></textarea></div>
+                      </div>
+                    </fieldset>
+
+                    <fieldset id="docFieldsLetter" class="cert-fieldset doc-type-block hidden">
+                      <legend>מכתב / מסמך חופשי על הבלנק</legend>
+                      <p class="lbl" style="margin:0 0 0.5rem">המכתב יודפס על נייר המכתבים עם הלוגו, ובסופו החתימה והחותמת.</p>
+                      <div class="form-grid">
+                        <div class="col-span-2"><label for="docLetterSubject" class="lbl">הנדון *</label><input id="docLetterSubject" class="inp" placeholder="למשל: סיום עבודות חשמל בבניין" /></div>
+                        <div class="col-span-2"><label for="docLetterRecipient" class="lbl">לכבוד (כל שורה בנפרד)</label><textarea id="docLetterRecipient" class="inp" rows="3" placeholder="שם החברה / הלקוח&#10;לידי ...&#10;כתובת"></textarea></div>
+                        <div class="col-span-2"><label for="docLetterBody" class="lbl">תוכן המכתב</label><textarea id="docLetterBody" class="inp" rows="12" placeholder="כתוב כאן את הטקסט החופשי. שורה ריקה מפרידה בין פסקאות."></textarea></div>
+                        <div><label for="docLetterClosing" class="lbl">שורת סיום</label><input id="docLetterClosing" class="inp" placeholder="בברכה," /></div>
+                        <div><label for="docLetterSignerName" class="lbl">שם החותם (ריק = מההגדרות)</label><input id="docLetterSignerName" class="inp" /></div>
+                        <div><label for="docLetterSignerTitle" class="lbl">תפקיד / רישיון מתחת לשם</label><input id="docLetterSignerTitle" class="inp" placeholder="חשמלאי ראשי, מ.ר. ..." /></div>
+                        <div><label class="lbl" style="display:flex;gap:0.5rem;align-items:center;margin-top:1.6rem"><input type="checkbox" id="docLetterShowStamp" checked /> הוסף חותמת וחתימה</label></div>
                       </div>
                     </fieldset>
 
@@ -936,7 +982,7 @@
                 <button type="button" id="v2ListToggle" class="btn-portal-secondary btn-sm certs-v2__mobile-list-btn">רשימת מסמכים</button>
                 <div><label for="v2DocsSearchInput" class="lbl">חיפוש</label><input id="v2DocsSearchInput" class="inp" placeholder="שם מתקן / כתובת / מספר" aria-label="חיפוש מסמכים" /></div>
                 <div><label for="v2DocsStatusFilter" class="lbl">סטטוס</label><select id="v2DocsStatusFilter" class="inp" aria-label="סינון לפי סטטוס"><option value="">כל הסטטוסים</option><option value="draft">טיוטה</option><option value="final">סופי</option></select></div>
-                <div><label for="v2DocsTypeFilter" class="lbl">סוג</label><select id="v2DocsTypeFilter" class="inp select" aria-label="סינון לפי סוג"><option value="">כל הסוגים</option><option value="installation">אישור תקינות מתקן</option><option value="portable">אישור תקינות צרכנים מטלטלים</option><option value="ev_charging">אישור תקינות עמדת טעינה</option><option value="water_heater">אישור ויסות טמפרטורת מים חמים</option></select></div>
+                <div><label for="v2DocsTypeFilter" class="lbl">סוג</label><select id="v2DocsTypeFilter" class="inp select" aria-label="סינון לפי סוג"><option value="">כל הסוגים</option><option value="installation">אישור תקינות מתקן</option><option value="portable">אישור תקינות צרכנים מטלטלים</option><option value="ev_charging">אישור תקינות עמדת טעינה</option><option value="water_heater">אישור ויסות טמפרטורת מים חמים</option><option value="letter">מכתב / מסמך חופשי</option></select></div>
               </div>
 
               <div class="certs-v2__layout">
@@ -956,6 +1002,7 @@
                   <button type="button" class="certs-v2__type-card" data-cert-type-card="portable"><strong>צרכנים מטלטלים</strong><span>בדיקת PAT</span></button>
                   <button type="button" class="certs-v2__type-card" data-cert-type-card="ev_charging"><strong>עמדת טעינה</strong><span>IEC 60364-7-722</span></button>
                   <button type="button" class="certs-v2__type-card" data-cert-type-card="water_heater"><strong>ויסות מים חמים</strong><span>דוד — עד 45°C</span></button>
+                  <button type="button" class="certs-v2__type-card" data-cert-type-card="letter"><strong>מכתב חופשי</strong><span>בלנק עם הנדון וחתימה</span></button>
                 </div><fieldset class="certs-v2__fieldset">
                       <legend>פרטים כלליים</legend>
                       <div class="form-grid">
@@ -968,21 +1015,35 @@
                             <option value="installation">אישור תקינות מתקן</option>
                             <option value="portable">אישור תקינות צרכנים מטלטלים</option>
                             <option value="ev_charging">אישור תקינות עמדת טעינה</option>
-                            <option value="water_heater">אישור ויסות טמפרטורת מים חמים</option>
+                            <option value="water_heater">אישור ויסות טמפרטורת מים חמים</option><option value="letter">מכתב / מסמך חופשי</option>
                           </select>
                         </div>
                         <div>
                           <label for="v2DocWorkflowStatus" class="lbl">סטטוס</label>
                           <select id="v2DocWorkflowStatus" class="inp select"><option value="draft">טיוטה</option><option value="final">סופי</option></select>
                         </div>
-                        <div><label for="v2DocFacilityName" class="lbl">שם מתקן / אתר *</label><input id="v2DocFacilityName" class="inp" aria-required="true" /></div>
-                        <div><label for="v2DocAddress" class="lbl">כתובת</label><input id="v2DocAddress" class="inp" /></div>
-                        <div><label for="v2DocInspectionDate" class="lbl">תאריך בדיקה</label><input id="v2DocInspectionDate" type="date" class="inp" /></div>
-                        <div class="col-span-2"><label for="v2DocNotes" class="lbl">מסקנות והערות</label><textarea id="v2DocNotes" class="inp" rows="3"></textarea></div>
+                        <div data-hide-for-letter><label for="v2DocFacilityName" class="lbl">שם מתקן / אתר *</label><input id="v2DocFacilityName" class="inp" aria-required="true" /></div>
+                        <div data-hide-for-letter><label for="v2DocAddress" class="lbl">כתובת</label><input id="v2DocAddress" class="inp" /></div>
+                        <div data-hide-for-letter><label for="v2DocInspectionDate" class="lbl">תאריך בדיקה</label><input id="v2DocInspectionDate" type="date" class="inp" /></div>
+                        <div class="col-span-2" data-hide-for-letter><label for="v2DocNotes" class="lbl">מסקנות והערות</label><textarea id="v2DocNotes" class="inp" rows="3"></textarea></div>
                       </div>
                     </fieldset>
 
                     </div><div class="certs-v2__step-panel hidden" data-step-panel="details">
+                    <fieldset id="v2DocFieldsLetter" class="certs-v2__fieldset doc-type-block hidden">
+                      <legend>מכתב / מסמך חופשי על הבלנק</legend>
+                      <p class="lbl" style="margin:0 0 0.5rem">המכתב יודפס על נייר המכתבים עם הלוגו, ובסופו החתימה והחותמת.</p>
+                      <div class="form-grid">
+                        <div class="col-span-2"><label for="v2DocLetterSubject" class="lbl">הנדון *</label><input id="v2DocLetterSubject" class="inp" placeholder="למשל: סיום עבודות חשמל בבניין" /></div>
+                        <div class="col-span-2"><label for="v2DocLetterRecipient" class="lbl">לכבוד (כל שורה בנפרד)</label><textarea id="v2DocLetterRecipient" class="inp" rows="3" placeholder="שם החברה / הלקוח&#10;לידי ...&#10;כתובת"></textarea></div>
+                        <div class="col-span-2"><label for="v2DocLetterBody" class="lbl">תוכן המכתב</label><textarea id="v2DocLetterBody" class="inp" rows="12" placeholder="כתוב כאן את הטקסט החופשי. שורה ריקה מפרידה בין פסקאות."></textarea></div>
+                        <div><label for="v2DocLetterClosing" class="lbl">שורת סיום</label><input id="v2DocLetterClosing" class="inp" placeholder="בברכה," /></div>
+                        <div><label for="v2DocLetterSignerName" class="lbl">שם החותם (ריק = מההגדרות)</label><input id="v2DocLetterSignerName" class="inp" /></div>
+                        <div><label for="v2DocLetterSignerTitle" class="lbl">תפקיד / רישיון מתחת לשם</label><input id="v2DocLetterSignerTitle" class="inp" placeholder="חשמלאי ראשי, מ.ר. ..." /></div>
+                        <div><label class="lbl" style="display:flex;gap:0.5rem;align-items:center;margin-top:1.6rem"><input type="checkbox" id="v2DocLetterShowStamp" checked /> הוסף חותמת וחתימה</label></div>
+                      </div>
+                    </fieldset>
+
                     <fieldset id="v2DocFieldsInstallation" class="certs-v2__fieldset doc-type-block">
                       <legend>אישור תקינות מתקן חשמל</legend>
                       <div class="form-grid">

@@ -138,12 +138,17 @@ export class CertWorkspace {
       ["docFieldsEvChargingChecks", "ev_charging"],
       ["docFieldsWaterHeater", "water_heater"],
       ["docFieldsWaterHeaterChecks", "water_heater"],
+      ["docFieldsLetter", "letter"],
     ];
     for (const [id, docType] of typeBlocks) {
       const el = this.$(id);
       if (el) el.classList.toggle("hidden", t !== docType);
     }
     const root = this.$("docForm")?.closest(".certs-v2, .cert-page");
+    // במכתב חופשי אין מתקן, כתובת, תאריך בדיקה ומסקנות: מסתירים את השדות האלה
+    root?.querySelectorAll("[data-hide-for-letter]").forEach((el) => {
+      el.classList.toggle("hidden", t === "letter");
+    });
     root?.querySelectorAll("[data-cert-type-card]").forEach((el) => {
       el.classList.toggle("is-active", el.dataset.certTypeCard === t);
     });
@@ -446,6 +451,15 @@ export class CertWorkspace {
       isWh && Array.isArray(ex.checks) && ex.checks.length
         ? ex.checks.map((c) => ({ item: c.item || "", result: c.result || "—" }))
         : defaultWaterHeaterChecks();
+    const isLetter = doc?.docType === "letter";
+    this.setInputValue("docLetterRecipient", isLetter ? ex.recipient || "" : "");
+    this.setInputValue("docLetterSubject", isLetter ? ex.subject || "" : "");
+    this.setInputValue("docLetterBody", isLetter ? ex.body || doc?.notes || "" : "");
+    this.setInputValue("docLetterClosing", isLetter ? ex.closing || "בברכה," : "בברכה,");
+    this.setInputValue("docLetterSignerName", isLetter ? ex.signerName || "" : "");
+    this.setInputValue("docLetterSignerTitle", isLetter ? ex.signerTitle || "" : "");
+    const showStampEl = this.$("docLetterShowStamp");
+    if (showStampEl) showStampEl.checked = !isLetter || ex.showStamp !== false;
     this.renderTechRowsTable();
     this.renderVisualChecklistTable();
     this.renderPortableAppliancesTable();
@@ -530,6 +544,35 @@ export class CertWorkspace {
         ).slice(0, 30),
         checks: this.whChecksState.map((c) => ({ ...c })),
       });
+    } else if (docType === "letter") {
+      Object.assign(extra, {
+        recipient: this.inputRaw("docLetterRecipient").trim(),
+        subject: this.inputTrim("docLetterSubject"),
+        body: this.inputRaw("docLetterBody").replace(/\s+$/, ""),
+        closing: this.inputRaw("docLetterClosing").trim() || "בברכה,",
+        signerName: this.inputTrim("docLetterSignerName"),
+        signerTitle: this.inputTrim("docLetterSignerTitle"),
+        showStamp: this.$("docLetterShowStamp") ? this.$("docLetterShowStamp").checked : true,
+      });
+    }
+    if (docType === "letter") {
+      // שם הרשומה ברשימת המסמכים: הנדון, ואם אין אז שורת הנמען הראשונה
+      const firstRecipientLine = String(extra.recipient || "").split("\n")[0].trim();
+      return {
+        docType,
+        facilityName: extra.subject || firstRecipientLine,
+        address: "",
+        connectionSize: "",
+        groundingValue: "",
+        insulation: "",
+        notes: "",
+        photos: this.docPhotos,
+        extra,
+        signatureData:
+          this.docSignaturePad && !this.docSignaturePad.isEmpty()
+            ? this.docSignaturePad.toDataURL("image/png")
+            : null,
+      };
     }
     const grounding =
       docType === "ev_charging"
@@ -563,7 +606,7 @@ export class CertWorkspace {
       return;
     }
     if (!payload.facilityName) {
-      this.showToast(STR.facilityRequired, "warn");
+      this.showToast(payload.docType === "letter" ? "יש למלא את הנדון או את שם הנמען." : STR.facilityRequired, "warn");
       return;
     }
     const id = this.inputTrim("docId");
