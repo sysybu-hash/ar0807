@@ -124,18 +124,71 @@ function measureRunWidth(doc, run, fontSize) {
   return doc.widthOfString(run.text, runTextOpts(run));
 }
 
-/** Split script runs into word/space tokens so PDFKit does not lay out words LTR inside a line. */
+/** סוגריים מתהפכים כשהם נכתבים בכיוון ימין-לשמאל */
+const RTL_MIRROR = { "(": ")", ")": "(", "[": "]", "]": "[", "{": "}", "}": "{", "<": ">", ">": "<" };
+
+function bidiCharClass(ch) {
+  if (/[֐-׿יִ-ﭏ]/.test(ch)) return "R";
+  if (/[A-Za-z0-9À-ɏͰ-Ͽµ]/.test(ch)) return "L";
+  return "N";
+}
+
+/**
+ * דו-כיווניות פשוטה לשורה בפסקה עברית: אותיות עבריות מימין לשמאל, רצף לטיני/ספרות נשאר רצף אחד
+ * משמאל לימין, וסימן ניטרלי (רווח, מקף, סוגריים, פסיק) נצמד ללטיני רק כשהוא בין שני תווים לטיניים.
+ * אחרת הוא מקבל את כיוון הפסקה (ימין לשמאל) והסוגריים שלו מתהפכים.
+ * מחזיר את הקטעים לפי סדר ההנחה מימין לשמאל.
+ */
 function buildLineTokens(text) {
+  const chars = [...normalizePdfText(text)];
+  const n = chars.length;
+  if (!n) return [];
+  const cls = chars.map(bidiCharClass);
+  // שורה בלי עברית (ערך מדידה כמו >200 MΩ) נכתבת כולה משמאל לימין, בלי היפוך סימנים
+  if (!cls.includes("R")) {
+    return [{ kind: "latin", font: "Latin", text: chars.join("") }];
+  }
+  // סימני יחידה צמודים לספרה הם חלק מהמספר (45°C, 30%, ₪100)
+  for (let i = 0; i < n; i++) {
+    if (cls[i] === "N" && /[%°₪$€]/.test(chars[i])) {
+      if (/[0-9]/.test(chars[i - 1] || "") || /[0-9]/.test(chars[i + 1] || "")) cls[i] = "L";
+    }
+  }
+  for (let i = 0; i < n; ) {
+    if (cls[i] !== "N") {
+      i++;
+      continue;
+    }
+    let j = i;
+    while (j < n && cls[j] === "N") j++;
+    const prev = i > 0 ? cls[i - 1] : "R";
+    const next = j < n ? cls[j] : "R";
+    const resolved = prev === "L" && next === "L" ? "L" : "RN";
+    for (let k = i; k < j; k++) cls[k] = resolved;
+    i = j;
+  }
+
   const tokens = [];
-  for (const run of buildLogicalRuns(text)) {
-    const parts = run.text.split(/(\s+)/).filter((part) => part.length > 0);
-    for (const part of parts) {
+  for (let i = 0; i < n; ) {
+    const c = cls[i];
+    let j = i + 1;
+    if (c === "L" || c === "R") {
+      while (j < n && cls[j] === c) j++;
+      const seg = chars.slice(i, j).join("");
+      if (c === "L") {
+        tokens.push({ kind: "latin", font: "Latin", text: seg });
+      } else {
+        tokens.push({ kind: "hebrew", font: "Hebrew", text: seg });
+      }
+    } else {
+      const ch = chars[i];
       tokens.push({
-        kind: /^\s+$/.test(part) ? "space" : run.kind,
-        font: run.font,
-        text: part,
+        kind: /\s/.test(ch) ? "space" : "neutral",
+        font: "Latin",
+        text: RTL_MIRROR[ch] || ch,
       });
     }
+    i = j;
   }
   return tokens;
 }
@@ -560,6 +613,14 @@ function drawCertificateHeader(doc, { left, contentW, y, inspector, mainTitle, l
     cursorY = Math.max(doc.y, y + (hasLogo ? logoH : 0)) + 12;
   }
 
+  // מכתב חופשי: רק ראש המכתב וקו, בלי כותרת אישור
+  if (!mainTitle) {
+    doc.save();
+    doc.moveTo(left, cursorY).lineTo(left + contentW, cursorY).lineWidth(2.5).strokeColor(BLUE).stroke();
+    doc.restore();
+    return cursorY + 18;
+  }
+
   const titleFs = String(mainTitle).length > 26 ? 14 : 16;
   doc.fontSize(titleFs).fillColor(BLUE);
   rtlBlock(doc, mainTitle, left, cursorY, contentW, { lineGap: 1 });
@@ -691,7 +752,20 @@ export function buildCertificatePdfBuffer({ certificate, inspector }) {
     const logoBuf = dataUrlToBuffer(inspector?.logoData);
     const mainTitle = typeMeta?.pdfTitle || "אישור תקינות חשמל";
 
-    y = drawCertificateHeader(doc, {
+    if (docType === "letter") {
+      // על הבלנק ראש המכתב כבר מודפס; בלי בלנק מציירים לוגו ופרטי קשר בלבד
+      if (!useBlank) {
+        y = drawCertificateHeader(doc, { left, contentW, y, inspector, mainTitle: "", legalSubtitle: "", logoBuf });
+      } else {
+        y += 4;
+      }
+      renderLetterBody(doc, certificate, inspector, extra, layout, {
+        y,
+        issueDate,
+        issueDateHebrew,
+        docNo,
+      });
+    } else y = drawCertificateHeader(doc, {
       left,
       contentW,
       y,
@@ -704,7 +778,9 @@ export function buildCertificatePdfBuffer({ certificate, inspector }) {
       docMeta: { approvalNo, issueDates: { gregorian: issueDate, hebrew: issueDateHebrew } },
     });
 
-    if (docType === "portable") {
+    if (docType === "letter") {
+      // גוף המכתב כבר צויר למעלה
+    } else if (docType === "portable") {
       y = renderPortableBody(doc, certificate, inspector, extra, left, contentW, y, bottomSafe, layout, {
         docNo,
         workflow,
@@ -817,24 +893,17 @@ function renderPortableBody(doc, certificate, inspector, extra, left, contentW, 
 
 function renderPortableBodyCompact(doc, certificate, inspector, extra, left, contentW, y, bottomSafe, layout, meta) {
   const bodyBottom = bottomSafe - layout.signatureReserve;
-  const gap = 3;
-  doc.fontSize(7.5).fillColor("#334155");
-  y =
-    rtlBlock(
-      doc,
-      `תאריך: ${meta.inspectionDate || "—"} · מסמך: ${meta.docNo || "—"} · ${statusLabel(meta.workflow)}`,
-      left,
-      y,
-      contentW
-    ) + gap;
-  y =
-    rtlBlock(
-      doc,
-      `מזמין: ${extra.employerName || certificate.facilityName || "—"} · ${certificate.address || "—"}`,
-      left,
-      y,
-      contentW
-    ) + gap;
+  y = drawCompactMetaPanel(doc, left, contentW, y, [
+    [
+      ["תאריך בדיקה", meta.inspectionDate],
+      ["מס' מסמך", meta.docNo],
+    ],
+    [
+      ["מזמין", extra.employerName || certificate.facilityName],
+      ["אתר", extra.siteName],
+      ["כתובת", certificate.address],
+    ],
+  ]);
   const appliances = Array.isArray(extra.appliances) ? extra.appliances : [];
   const cols = [
     { label: "מס'", key: "assetId", w: 0.1 },
@@ -845,12 +914,14 @@ function renderPortableBodyCompact(doc, certificate, inspector, extra, left, con
   ];
   const rows =
     appliances.length > 0
-      ? appliances.slice(0, 8).map((a) => cols.map((c) => String(a[c.key] ?? "—").trim() || "—"))
+      ? appliances.map((a) => cols.map((c) => String(a[c.key] ?? "—").trim() || "—"))
       : [["—", "לא הוזנו מכשירים", "—", "—", "—"]];
-  y = drawMultiColumnTable(doc, left, contentW, y, bodyBottom, layout, "מכשירים", cols, rows, true, { compact: true });
-  const summary = (extra.summary || certificate.notes || "תקין").trim();
-  doc.fontSize(7.5).fillColor("#1e293b");
-  y = rtlBlock(doc, `מסקנה: ${summary}`, left, y, contentW) + 4;
+  y = drawMultiColumnTable(doc, left, contentW, y, bodyBottom, layout, "מכשירים שנבדקו", cols, rows, true, { compact: true });
+  const summary = (extra.summary || certificate.notes || "").trim();
+  y = drawCompactNotesBanner(doc, left, contentW, y, bodyBottom, layout, {
+    notes: summary,
+    banner: String(extra.finalStatusBanner || "").trim() || "תקין — הציוד מאושר לשימוש",
+  });
   y = drawSignatureFooter(doc, certificate, inspector, left, contentW, bodyBottom, bottomSafe, layout, {
     compact: true,
     fixedY: true,
@@ -889,38 +960,32 @@ function drawEvPeriodicTable(doc, left, contentW, y, bottomSafe, layout, periodi
 
 function renderEvChargingBodyCompact(doc, certificate, inspector, extra, left, contentW, y, bottomSafe, layout, meta) {
   const bodyBottom = bottomSafe - layout.signatureReserve;
-  const gap = 3;
-  doc.fontSize(7.5).fillColor("#334155");
-  y =
-    rtlBlock(
-      doc,
-      `תאריך בדיקה: ${meta.inspectionDate || "—"} · מסמך: ${meta.docNo || "—"} · ${statusLabel(meta.workflow)}`,
-      left,
-      y,
-      contentW
-    ) + gap;
-  y =
-    rtlBlock(
-      doc,
-      `בעלים: ${extra.ownerName || certificate.facilityName || "—"} · כתובת: ${certificate.address || "—"} · ${extra.siteKind || "פרטי"}`,
-      left,
-      y,
-      contentW
-    ) + gap;
-  y =
-    rtlBlock(
-      doc,
-      `עמדה: ${extra.stationManufacturer || "—"} ${extra.stationModel || ""} · SN ${extra.stationSerial || "—"} · ${extra.stationPowerKw || "—"}kW ${extra.chargeType || "AC"} ${extra.connectorType || "—"}`,
-      left,
-      y,
-      contentW
-    ) + gap;
-
-  const importerVal = `${extra.importerDeclarationRef || "—"}${extra.importerDeclarationDate ? ` (${extra.importerDeclarationDate})` : ""}`;
-  y = drawCompactKeyValue(doc, left, contentW, y, [
-    ["יבואן/יצרן", importerVal],
-    ["תקן", extra.iec61851Ref || "IEC 61851-1"],
-    ["הארקה / הגנה", certificate.groundingValue || "—"],
+  const importerVal = compactFilled(extra.importerDeclarationRef)
+    ? `${extra.importerDeclarationRef}${extra.importerDeclarationDate ? ` (${extra.importerDeclarationDate})` : ""}`
+    : "";
+  const stationName = [extra.stationManufacturer, extra.stationModel].map(compactFilled).filter(Boolean).join(" ");
+  const power = compactFilled(extra.stationPowerKw) ? `${extra.stationPowerKw} kW` : "";
+  y = drawCompactMetaPanel(doc, left, contentW, y, [
+    [
+      ["תאריך בדיקה", meta.inspectionDate],
+      ["מס' מסמך", meta.docNo],
+      ["סוג אתר", extra.siteKind || "פרטי"],
+    ],
+    [
+      ["בעלים", extra.ownerName || certificate.facilityName],
+      ["כתובת", certificate.address],
+    ],
+    [
+      ["עמדה", stationName],
+      ["מס' סידורי", extra.stationSerial],
+      ["הספק", power],
+      ["טעינה", [extra.chargeType, extra.connectorType].map(compactFilled).filter(Boolean).join(" / ")],
+    ],
+    [
+      ["יבואן/יצרן", importerVal],
+      ["תקן", extra.iec61851Ref || "IEC 61851-1"],
+      ["הארקה / הגנה", certificate.groundingValue],
+    ],
   ]);
 
   const checks = filterEvChecksForOutput(extra.checks);
@@ -944,20 +1009,14 @@ function renderEvChargingBodyCompact(doc, certificate, inspector, extra, left, c
 
   y = drawEvPeriodicTable(doc, left, contentW, y, bodyBottom, layout, extra.periodicTests, { compact: true });
 
-  const notes = (certificate.notes || "").trim();
-  if (notes && y < bodyBottom - 28) {
-    doc.fontSize(7.2).fillColor("#334155");
-    y = rtlBlock(doc, `הערות: ${notes}`, left, y, contentW) + 2;
-  }
-
   const statusLine =
     String(extra.gridApprovalBanner || "").trim() ||
     String(extra.finalStatusBanner || "").trim() ||
     "תקין — מאושר לשימוש";
-  if (y < bodyBottom - 16) {
-    doc.fontSize(7.8).fillColor(BLUE_DARK);
-    y = rtlBlock(doc, statusLine, left, y, contentW) + 2;
-  }
+  y = drawCompactNotesBanner(doc, left, contentW, y, bodyBottom, layout, {
+    notes: certificate.notes,
+    banner: statusLine,
+  });
 
   y = drawSignatureFooter(doc, certificate, inspector, left, contentW, bodyBottom, bottomSafe, layout, {
     compact: true,
@@ -1061,21 +1120,30 @@ const WATER_TEMP_COLS = [
 
 function renderWaterHeaterBodyCompact(doc, certificate, inspector, extra, left, contentW, y, bottomSafe, layout, meta) {
   const bodyBottom = bottomSafe - layout.signatureReserve;
-  const gap = 3;
-  const lines = waterHeaterDetailLines(certificate, extra);
   const verdict = waterTempVerdict(extra);
-  doc.fontSize(7.5).fillColor("#334155");
-  y =
-    rtlBlock(
-      doc,
-      `תאריך בדיקה: ${meta.inspectionDate || "—"} · מסמך: ${meta.docNo || "—"} · ${statusLabel(meta.workflow)}`,
-      left,
-      y,
-      contentW
-    ) + gap;
-  y = rtlBlock(doc, lines.client, left, y, contentW) + gap;
-  y = rtlBlock(doc, lines.heater, left, y, contentW) + gap;
-  y = rtlBlock(doc, lines.regulation, left, y, contentW) + gap;
+  const capacity = compactFilled(extra.heaterCapacityLiters) ? `${extra.heaterCapacityLiters} ליטר` : "";
+  const hPower = compactFilled(extra.heaterPowerKw) ? `${extra.heaterPowerKw} kW` : "";
+  const setpoint = compactFilled(extra.thermostatSetpoint) ? `${extra.thermostatSetpoint}°C` : "";
+  y = drawCompactMetaPanel(doc, left, contentW, y, [
+    [
+      ["תאריך בדיקה", meta.inspectionDate],
+      ["מס' מסמך", meta.docNo],
+    ],
+    [
+      ["מזמין", extra.clientName || certificate.facilityName],
+      ["כתובת", certificate.address],
+    ],
+    [
+      ["דוד", [extra.heaterType, extra.heaterManufacturer, extra.heaterModel].map(compactFilled).filter(Boolean).join(" ")],
+      ["קיבולת", capacity],
+      ["הספק", hPower],
+    ],
+    [
+      ["אמצעי ויסות", extra.regulationMethod],
+      ["כיוון תרמוסטט", setpoint],
+      ["טמפרטורה מרבית מותרת", `${WATER_TEMP_LIMIT_C}°C`],
+    ],
+  ]);
 
   y = drawMultiColumnTable(doc, left, contentW, y, bodyBottom, layout, "מדידות טמפרטורת מים חמים", WATER_TEMP_COLS, waterTempTableRows(verdict), true, {
     compact: true,
@@ -1101,16 +1169,11 @@ function renderWaterHeaterBodyCompact(doc, certificate, inspector, extra, left, 
     );
   }
 
-  const notes = (certificate.notes || "").trim();
-  if (notes && y < bodyBottom - 28) {
-    doc.fontSize(7.2).fillColor("#334155");
-    y = rtlBlock(doc, `הערות: ${notes}`, left, y, contentW) + 2;
-  }
-
-  if (y < bodyBottom - 16) {
-    doc.fontSize(7.8).fillColor(verdict.status === "fail" ? RED_FAIL : BLUE_DARK);
-    y = rtlBlock(doc, verdict.banner, left, y, contentW) + 2;
-  }
+  y = drawCompactNotesBanner(doc, left, contentW, y, bodyBottom, layout, {
+    notes: certificate.notes,
+    banner: verdict.banner,
+    fail: verdict.status === "fail",
+  });
 
   y = drawSignatureFooter(doc, certificate, inspector, left, contentW, bodyBottom, bottomSafe, layout, {
     compact: true,
@@ -1204,53 +1267,64 @@ function drawMultiColumnTable(
   tableOpts = {}
 ) {
   const compact = tableOpts.compact ?? layout?.compact ?? false;
-  const minRowH = compact ? 10 : 16;
-  const headerH = compact ? 13 : 20;
-  const cellFs = compact ? 6.8 : 7.2;
-  const headFs = compact ? 6.8 : 7.5;
-  const titleFs = compact ? 8.5 : 10.5;
-  const titleGap = compact ? 4 : 8;
-  const tailGap = compact ? 6 : 8;
+  const cellFs = compact ? 8.2 : 8.2;
+  const headFs = compact ? 8.2 : 8.4;
+  const titleFs = compact ? 10 : 10.5;
+  const titleGap = compact ? 3 : 6;
+  const tailGap = compact ? 8 : 10;
+  const padX = 4;
+  const padY = compact ? 3.5 : 5;
 
-  if (y >= bottomSafe - headerH - 4) return y;
-  y = ensureY(doc, y, bottomSafe, 20, layout);
+  y = ensureY(doc, y, bottomSafe, 40, layout);
   doc.fontSize(titleFs).fillColor(BLUE_DARK);
   const titleEndY = pdfText(doc, title, left, y, contentW, { align: "right", fontSize: titleFs });
   y = titleEndY + titleGap;
   const widths = cols.map((c) => contentW * c.w);
-  y = ensureY(doc, y, bottomSafe, headerH + 4, layout);
-  doc.save();
-  doc.rect(left, y, contentW, headerH).fill(GREY_TABLE_HEAD).stroke("#cbd5e1");
-  doc.restore();
-  doc.fontSize(headFs).fillColor("#334155");
-  let hx = left + contentW;
-  for (let i = 0; i < cols.length; i++) {
-    hx -= widths[i];
-    pdfText(doc, cols[i].label, hx + 2, y + (compact ? 3 : 5), widths[i] - 4, { align: "right" });
-  }
-  y += headerH;
-  for (let ri = 0; ri < rows.length; ri++) {
-    if (y + minRowH > bottomSafe - 2) break;
-    const row = rows[ri];
-    let rowH = minRowH;
-    const cellTexts = [];
-    for (let ci = 0; ci < cols.length; ci++) {
-      const cell = String(rowsAreArrays ? row[ci] : row[cols[ci].key] ?? "—");
-      cellTexts.push(cell);
-      const cellH = measureRtl(doc, cell, widths[ci] - 4, { fontSize: cellFs, align: "right" }) + (compact ? 4 : 8);
-      rowH = Math.max(rowH, cellH);
-    }
-    y = ensureY(doc, y, bottomSafe, rowH + 2, layout);
+
+  // שורה אחת: הגובה נקבע לפי התא הגבוה, והטקסט ממורכז אנכית כדי שלא ייחתך
+  const measureRow = (texts, fs) => {
+    doc.fontSize(fs);
+    const hs = texts.map((t, ci) => measureRtl(doc, t, widths[ci] - padX * 2, { fontSize: fs, align: "right" }));
+    return { hs, rowH: Math.max(...hs) + padY * 2 };
+  };
+  const paintRow = (texts, fs, fill, color, m) => {
     doc.save();
-    doc.rect(left, y, contentW, rowH).fill(ri % 2 === 0 ? "#f8fafc" : "#ffffff").stroke("#e2e8f0");
-    doc.restore();
-    doc.fontSize(cellFs).fillColor("#0f172a");
-    let rx = left + contentW;
-    for (let ci = 0; ci < cols.length; ci++) {
-      rx -= widths[ci];
-      pdfText(doc, cellTexts[ci], rx + 2, y + (compact ? 2 : 4), widths[ci] - 4, { align: "right" });
+    doc.rect(left, y, contentW, m.rowH).fill(fill);
+    doc.lineWidth(0.6).strokeColor("#cbd5e1").rect(left, y, contentW, m.rowH).stroke();
+    let lx = left + contentW;
+    for (let ci = 0; ci < widths.length - 1; ci++) {
+      lx -= widths[ci];
+      doc.moveTo(lx, y).lineTo(lx, y + m.rowH).lineWidth(0.4).strokeColor("#dbe2ea").stroke();
     }
-    y += rowH;
+    doc.restore();
+    let rx = left + contentW;
+    for (let ci = 0; ci < texts.length; ci++) {
+      rx -= widths[ci];
+      doc.fontSize(fs).fillColor(color);
+      pdfText(doc, texts[ci], rx + padX, y + (m.rowH - m.hs[ci]) / 2, widths[ci] - padX * 2, { align: "right" });
+    }
+    y += m.rowH;
+  };
+  const headTexts = cols.map((c) => String(c.label));
+  const drawHeader = () => {
+    const m = measureRow(headTexts, headFs);
+    paintRow(headTexts, headFs, GREY_TABLE_HEAD, "#1e293b", m);
+  };
+
+  y = ensureY(doc, y, bottomSafe, 30, layout);
+  drawHeader();
+  for (let ri = 0; ri < rows.length; ri++) {
+    const row = rows[ri];
+    const cellTexts = cols.map((c, ci) => String((rowsAreArrays ? row[ci] : row[c.key]) ?? "—"));
+    const m = measureRow(cellTexts, cellFs);
+    if (y + m.rowH > bottomSafe - 2) {
+      // לא משמיטים שורות: ממשיכים בעמוד חדש (גם על דף הבלנק) עם כותרת הטבלה
+      doc.addPage();
+      doc.font("Hebrew");
+      y = layout?.contentTop ?? doc.page.margins.top;
+      drawHeader();
+    }
+    paintRow(cellTexts, cellFs, ri % 2 === 0 ? "#f8fafc" : "#ffffff", "#0f172a", m);
   }
   return y + tailGap;
 }
@@ -1272,69 +1346,121 @@ function drawCompactKeyValue(doc, left, contentW, y, rows) {
   return y + 2;
 }
 
+/** ערך שמולא באמת (לא ריק ולא מקף) */
+function compactFilled(v) {
+  const s = String(v ?? "").trim();
+  return s && s !== "—" && s !== "-" ? s : "";
+}
+
+/** שורת פרטים: רק שדות שמולאו, כדי שלא יופיעו מקפים ריקים */
+function compactMetaLine(parts) {
+  return parts
+    .filter(([, v]) => compactFilled(v))
+    .map(([k, v]) => (k ? `${k}: ${compactFilled(v)}` : compactFilled(v)))
+    .join("   |   ");
+}
+
+/** לוח פרטים אפור בראש האישור (מצב בלנק) */
+function drawCompactMetaPanel(doc, left, contentW, y, lineDefs) {
+  const lines = lineDefs.map(compactMetaLine).filter(Boolean);
+  if (!lines.length) return y;
+  return drawGreyMetaPanel(doc, left, contentW, y, lines, 9) - 4;
+}
+
+/**
+ * הערות ובאנר סטטוס בסוף גוף האישור. אם אין מקום מעל אזור החתימה, עוברים לעמוד חדש
+ * במקום להשמיט אותם.
+ */
+function drawCompactNotesBanner(doc, left, contentW, y, bodyBottom, layout, { notes = "", banner = "", fail = false } = {}) {
+  const noteText = String(notes || "").trim();
+  const bannerText = String(banner || "").trim();
+  const bannerH = 24;
+  doc.fontSize(9);
+  const notesH = noteText ? lineHeight(doc, 10) + 2 + measureRtl(doc, noteText, contentW, { fontSize: 9, lineGap: 1.5 }) + 8 : 0;
+  const need = notesH + (bannerText ? bannerH + 4 : 0);
+  if (need && y + need > bodyBottom) {
+    doc.addPage();
+    doc.font("Hebrew");
+    y = layout?.contentTop ?? doc.page.margins.top;
+  }
+  if (noteText) {
+    doc.fontSize(10).fillColor(BLUE_DARK);
+    y = pdfText(doc, "הערות", left, y, contentW, { align: "right" }) + 2;
+    doc.fontSize(9).fillColor("#334155");
+    y = rtlBlock(doc, noteText, left, y, contentW, { lineGap: 1.5 }) + 8;
+  }
+  if (bannerText) {
+    doc.save();
+    doc.roundedRect(left, y, contentW, bannerH, 3).fill(fail ? RED_FAIL : BLUE);
+    doc.restore();
+    doc.fontSize(11).fillColor("#ffffff");
+    pdfText(doc, bannerText, left, y + (bannerH - lineHeight(doc, 11)) / 2, contentW, { align: "center" });
+    y += bannerH + 4;
+  }
+  return y;
+}
+
 function renderInstallationBodyCompact(doc, certificate, inspector, extra, left, contentW, y, bottomSafe, layout, meta) {
   const bodyBottom = bottomSafe - layout.signatureReserve;
-  const gap = 3;
-  doc.fontSize(7.5).fillColor("#334155");
-  y =
-    rtlBlock(
-      doc,
-      `לקוח: ${meta.clientName} · תאריך: ${meta.inspectionDate || "—"} · ${meta.installationType}`,
-      left,
-      y,
-      contentW
-    ) + gap;
-  y =
-    rtlBlock(
-      doc,
-      `כתובת: ${certificate.address || "—"} · מטרה: ${meta.inspectionPurpose}`,
-      left,
-      y,
-      contentW
-    ) + gap;
-  const connExisting = String(extra.connectionExisting || certificate.connectionSize || "—").trim();
-  y =
-    rtlBlock(
-      doc,
-      `חיבור: ${connExisting} · הגנה: ${certificate.groundingValue || "—"} · בידוד: ${certificate.insulation || "—"}`,
-      left,
-      y,
-      contentW
-    ) + gap;
+  const metaLine = compactMetaLine;
+  const metaLines = [
+    metaLine([
+      ["לקוח", meta.clientName],
+      ["תאריך בדיקה", meta.inspectionDate],
+      ["סוג המתקן", meta.installationType],
+    ]),
+    metaLine([
+      ["כתובת", certificate.address],
+      ["מטרת הבדיקה", meta.inspectionPurpose],
+    ]),
+    metaLine([
+      ["חיבור", extra.connectionExisting || certificate.connectionSize],
+      ["הגנה", certificate.groundingValue],
+      ["בידוד", certificate.insulation],
+    ]),
+  ].filter(Boolean);
+  if (metaLines.length) {
+    y = drawGreyMetaPanel(doc, left, contentW, y, metaLines, 9) - 4;
+  }
 
   const techRows = parseTechRows(extra);
   y = drawTechFourColumnTable(doc, left, contentW, y, bodyBottom, layout, techRows, { compact: true });
 
   const visual = parseVisualList(extra);
+  if (visual.length) {
+    doc.fontSize(10).fillColor(BLUE_DARK);
+    y = pdfText(doc, "סיכום בדיקה ויזואלית", left, y, contentW, { align: "right" }) + 3;
+  }
   const half = Math.ceil(visual.length / 2);
-  const leftCol = visual.slice(0, half);
-  const rightCol = visual.slice(half);
-  const colGap = 10;
+  const rightCol = visual.slice(0, half);
+  const leftCol = visual.slice(half);
+  const colGap = 14;
   const innerW = (contentW - colGap) / 2;
   let yv = y;
-  const rowH = 9;
+  // פריט עם סימן וי מצויר (הגופן לא כולל את התו ✓)
+  const checkItem = (text, x, w, ty) => {
+    const markW = 12;
+    const cx = x + w - markW + 2;
+    const cy = ty + 2.5;
+    doc.save();
+    doc.moveTo(cx, cy + 3.5).lineTo(cx + 3, cy + 6.5).lineTo(cx + 8.5, cy).lineWidth(1.4).strokeColor("#15803d").stroke();
+    doc.restore();
+    doc.fontSize(8.8).fillColor("#1e293b");
+    return pdfText(doc, text, x, ty, w - markW - 2, { align: "right" });
+  };
   for (let i = 0; i < Math.max(leftCol.length, rightCol.length); i++) {
-    const a = leftCol[i];
-    const b = rightCol[i];
-    if (a) {
-      doc.fontSize(6.8).fillColor("#1e293b");
-      pdfText(doc, `+ ${a}`, left + innerW + colGap, yv, innerW, { align: "right" });
-    }
-    if (b) {
-      doc.fontSize(6.8).fillColor("#1e293b");
-      pdfText(doc, `+ ${b}`, left, yv, innerW, { align: "right" });
-    }
-    yv += rowH;
+    const a = rightCol[i];
+    const b = leftCol[i];
+    const ya = a ? checkItem(a, left + innerW + colGap, innerW, yv) : yv;
+    const yb = b ? checkItem(b, left, innerW, yv) : yv;
+    yv = Math.max(ya, yb) + 2;
   }
-  y = yv + 2;
+  y = yv + 6;
 
-  const notes = (certificate.notes || "").trim();
-  if (notes) {
-    doc.fontSize(7.2).fillColor("#334155");
-    y = rtlBlock(doc, `הערות: ${notes}`, left, y, contentW) + 2;
-  }
-  doc.fontSize(7.8).fillColor(BLUE_DARK);
-  y = rtlBlock(doc, meta.finalBanner, left, y, contentW) + 2;
+  y = drawCompactNotesBanner(doc, left, contentW, y, bodyBottom, layout, {
+    notes: certificate.notes,
+    banner: meta.finalBanner,
+  });
 
   y = drawSignatureFooter(doc, certificate, inspector, left, contentW, bodyBottom, bottomSafe, layout, {
     compact: true,
@@ -1450,63 +1576,73 @@ function renderInstallationBody(doc, certificate, inspector, extra, left, conten
 
 function drawTechFourColumnTable(doc, left, contentW, y, bottomSafe, layout, techRows, tableOpts = {}) {
   const compact = tableOpts.compact ?? layout?.compact ?? false;
-  const rowH = compact ? 11 : 20;
-  const headerH = compact ? 13 : 22;
-  const titleFs = compact ? 8.5 : 10.5;
-  const cellFs = compact ? 6.8 : 8.3;
-  const headFs = compact ? 6.8 : 8.5;
+  const titleFs = compact ? 10 : 10.5;
+  const cellFs = compact ? 8.6 : 8.8;
+  const headFs = compact ? 8.6 : 8.8;
+  const padX = 6;
+  const padY = compact ? 4 : 5;
+  const lh = (fs) => lineHeight(doc, fs);
 
-  y = ensureY(doc, y, bottomSafe, 24, layout);
+  // כותרת הטבלה: הגובה נמדד מהגופן, כך שהטבלה לא מסתירה אותה
+  y = ensureY(doc, y, bottomSafe, lh(titleFs) + 40, layout);
   doc.fontSize(titleFs).fillColor(BLUE_DARK);
-  pdfText(doc, "תוצאות בדיקה טכנית", left, y, contentW, { align: "right" });
-  y += compact ? 5 : 14;
+  y = pdfText(doc, "תוצאות בדיקה טכנית", left, y, contentW, { align: "right" }) + 3;
 
-  const g = 6;
-  const wDesc = (contentW - g * 3) * 0.28;
-  const wRes = (contentW - g * 3) * 0.22;
-  const headLabels = ["תיאור הבדיקה", "תוצאה", "תיאור הבדיקה", "תוצאה"];
-  const headWs = [wDesc, wRes, wDesc, wRes];
-
-  y = ensureY(doc, y, bottomSafe, headerH + 4, layout);
-  doc.save();
-  doc.rect(left, y, contentW, headerH).fill(GREY_TABLE_HEAD).stroke("#cbd5e1");
-  doc.restore();
-  doc.fontSize(headFs).fillColor("#334155");
-  let hx = left + contentW;
-  for (let i = 0; i < 4; i++) {
-    hx -= headWs[i];
-    pdfText(doc, headLabels[i], hx + 2, y + 6, headWs[i] - 4, { align: "right" });
-    hx -= g;
+  // מימין לשמאל: תיאור, תוצאה, תיאור, תוצאה. התיאור רחב והתוצאה צרה
+  const wDesc = contentW * 0.33;
+  const wRes = contentW * 0.17;
+  const colWs = [wDesc, wRes, wDesc, wRes];
+  const colX = [];
+  {
+    let rx = left + contentW;
+    for (const w of colWs) {
+      rx -= w;
+      colX.push(rx);
+    }
   }
-  y += headerH;
+
+  const drawRow = (cells, fs, fill, color) => {
+    doc.fontSize(fs);
+    const heights = cells.map((t, i) => (t ? measureRtl(doc, t, colWs[i] - padX * 2, { fontSize: fs }) : lh(fs)));
+    const rowH = Math.max(...heights) + padY * 2;
+    y = ensureY(doc, y, bottomSafe, rowH + 2, layout);
+    doc.save();
+    doc.rect(left, y, contentW, rowH).fill(fill);
+    doc.restore();
+    doc.save();
+    doc.lineWidth(0.6).strokeColor("#cbd5e1");
+    doc.rect(left, y, contentW, rowH).stroke();
+    for (let i = 1; i < colX.length; i++) {
+      const x = colX[i - 1];
+      doc.moveTo(x, y).lineTo(x, y + rowH).lineWidth(i === 2 ? 1 : 0.5).stroke();
+    }
+    doc.restore();
+    cells.forEach((t, i) => {
+      if (!t) return;
+      const ty = y + (rowH - heights[i]) / 2;
+      doc.fontSize(fs).fillColor(color);
+      pdfText(doc, t, colX[i] + padX, ty, colWs[i] - padX * 2, { align: i % 2 === 1 ? "center" : "right" });
+    });
+    y += rowH;
+  };
+
+  drawRow(["תיאור הבדיקה", "תוצאה", "תיאור הבדיקה", "תוצאה"], headFs, GREY_TABLE_HEAD, "#1e293b");
 
   const pairs = techRows.map((r) => ({
     d: String(r.description || "—").trim() || "—",
     r: String(r.result || "—").trim() || "—",
   }));
   for (let i = 0; i < pairs.length; i += 2) {
-    y = ensureY(doc, y, bottomSafe, rowH + 2, layout);
     const p1 = pairs[i];
     const p2 = pairs[i + 1];
-    doc.save();
-    doc.rect(left, y, contentW, rowH).fill(i % 4 === 0 ? "#f8fafc" : "#ffffff").stroke("#e2e8f0");
-    doc.restore();
-    doc.fontSize(cellFs).fillColor("#0f172a");
-    const cells = [
-      { t: p1.d, w: wDesc },
-      { t: p1.r, w: wRes },
-      { t: p2 ? p2.d : "", w: wDesc },
-      { t: p2 ? p2.r : "", w: wRes },
-    ];
-    let rx = left + contentW;
-    for (const c of cells) {
-      rx -= c.w;
-      pdfText(doc, c.t || "—", rx + 2, y + 5, c.w - 4, { align: "right" });
-      rx -= g;
-    }
-    y += rowH;
+    drawRow(
+      [p1.d, p1.r, p2 ? p2.d : "", p2 ? p2.r : ""],
+      cellFs,
+      (i / 2) % 2 === 0 ? "#f8fafc" : "#ffffff",
+      "#0f172a"
+    );
   }
-  return y + 10;
+  return y + (compact ? 8 : 10);
 }
 
 function drawKeyValueTable(doc, left, contentW, y, bottomSafe, layout, title, rows) {
@@ -1640,6 +1776,37 @@ function appendPhotoAppendix(doc, photos, inspector, certificate, meta) {
   doc._skipBlankBackground = false;
 }
 
+/** חותמת החשמלאי (תמונה שהועלתה או חותמת מצוירת) וחתימת היד מעליה */
+function drawStampAndSignature(doc, inspector, x, y, stampW, stampH, { stampBuf, sigBuf, hasInspectorStampInfo }) {
+  if (stampBuf) {
+    try {
+      doc.image(stampBuf, x, y, { fit: [stampW, stampH], align: "center", valign: "top" });
+      if (sigBuf) {
+        // חתימת יד מעל החותמת שהועלתה
+        try {
+          doc.image(sigBuf, x + 4, y + stampH * 0.15, {
+            fit: [stampW - 8, stampH * 0.85],
+            align: "center",
+            valign: "center",
+          });
+        } catch {
+          /* דילוג */
+        }
+      }
+    } catch {
+      if (hasInspectorStampInfo) drawInspectorStampVector(doc, inspector, x, y, stampW, stampH, sigBuf);
+    }
+  } else if (hasInspectorStampInfo) {
+    drawInspectorStampVector(doc, inspector, x, y, stampW, stampH, sigBuf);
+  } else if (sigBuf) {
+    try {
+      doc.image(sigBuf, x, y, { fit: [stampW, stampH * 0.7] });
+    } catch {
+      /* דילוג */
+    }
+  }
+}
+
 function drawSignatureFooter(doc, certificate, inspector, left, contentW, y, bottomSafe, layout, opts = {}) {
   const compact = !!opts.compact;
   const declText = String(inspector?.inspectorDeclarationText || "").trim() || defaultDeclarationText();
@@ -1670,16 +1837,16 @@ function drawSignatureFooter(doc, certificate, inspector, left, contentW, y, bot
   const midX = left + contentW / 2;
   const sigColW = contentW / 2 - 6;
   const declColW = sigColW;
-  const titleFs = compact ? 7.5 : 10;
-  const declFs = compact ? 6.5 : 7.8;
-  const declOpts = { fontSize: declFs, align: "right", lineGap: compact ? 0.5 : 1.5 };
-  const bodyY = y + (compact ? 10 : 14);
+  const titleFs = compact ? 9 : 10;
+  const declFs = compact ? 7.8 : 7.8;
+  const declOpts = { fontSize: declFs, align: "right", lineGap: compact ? 1.2 : 1.5 };
+  const bodyY = y + (compact ? 15 : 14);
 
   doc.fontSize(titleFs).fillColor(BLUE_DARK);
   pdfText(doc, "הצהרת החשמלאי", midX + 2, y, declColW - 2, { align: "right", fontSize: titleFs });
   pdfText(doc, "חתימה וחותמת החשמלאי", left, y, sigColW - 2, { align: "right", fontSize: titleFs });
 
-  const sigLineY = y + (compact ? 12 : 15);
+  const sigLineY = y + (compact ? 15 : 15);
   doc.save();
   doc.moveTo(left + 10, sigLineY)
     .lineTo(left + sigColW - 10, sigLineY)
@@ -1707,43 +1874,11 @@ function drawSignatureFooter(doc, certificate, inspector, left, contentW, y, bot
       String(inspector?.phone || "").trim()
   );
 
-  if (stampBuf) {
-    try {
-      doc.image(stampBuf, stampX + offX, stampY + offY, {
-        fit: [stampW, stampH],
-        align: "center",
-        valign: "top",
-      });
-      if (sigBuf) {
-        // Handwritten signature drawn over the uploaded stamp
-        try {
-          doc.image(sigBuf, stampX + offX + 4, stampY + offY + stampH * 0.15, {
-            fit: [stampW - 8, stampH * 0.85],
-            align: "center",
-            valign: "center",
-          });
-        } catch {
-          /* skip */
-        }
-      }
-    } catch {
-      if (hasInspectorStampInfo) {
-        drawInspectorStampVector(doc, inspector, stampX + offX, stampY + offY, stampW, stampH, sigBuf);
-      }
-    }
-  } else if (hasInspectorStampInfo) {
-    drawInspectorStampVector(doc, inspector, stampX + offX, stampY + offY, stampW, stampH, sigBuf);
-  } else if (sigBuf) {
-    try {
-      doc.image(sigBuf, stampX + offX, stampY + offY, {
-        width: stampW,
-        height: stampH * 0.7,
-        fit: [stampW, stampH * 0.7],
-      });
-    } catch {
-      /* skip */
-    }
-  }
+  drawStampAndSignature(doc, inspector, stampX + offX, stampY + offY, stampW, stampH, {
+    stampBuf,
+    sigBuf,
+    hasInspectorStampInfo,
+  });
   if (!compact) {
     doc.fontSize(7).fillColor("#94a3b8");
     pdfText(doc, "חתימה דיגיטלית / סריקה", left + 8, stampY + stampH + 4, stampW, { align: "center" });
@@ -1751,3 +1886,123 @@ function drawSignatureFooter(doc, certificate, inspector, left, contentW, y, bot
 
   return compact ? bottomSafe - 2 : Math.max(declEndY, stampY + stampH + 14) + 12;
 }
+
+// ── מכתב חופשי על הבלנק: תאריך, לכבוד, הנדון, גוף חופשי, חתימה וחותמת ─────────────
+
+/** טקסט ההצגה של סוג "מכתב" ברשימות ובשיתוף */
+function letterTextBlock(v) {
+  return String(v ?? "")
+    .replace(/\r\n/g, "\n")
+    .trim();
+}
+
+function renderLetterBody(doc, certificate, inspector, extra, layout, meta) {
+  const { left, contentW, bottomSafe } = layout;
+  let y = meta.y;
+  const metaColor = "#475569";
+
+  // תאריך (שמאל) וסימוכין (ימין) באותה שורה
+  const dateTop = y;
+  doc.fontSize(10.5).fillColor(metaColor);
+  let dy = pdfText(doc, `תאריך: ${meta.issueDate || "—"}`, left, dateTop, contentW * 0.5, { align: "left" });
+  if (meta.issueDateHebrew) {
+    doc.fontSize(9.5).fillColor(metaColor);
+    dy = pdfText(doc, meta.issueDateHebrew, left, dy + 1, contentW * 0.5, { align: "left" });
+  }
+  let ry = dateTop;
+  if (meta.docNo) {
+    doc.fontSize(10).fillColor(metaColor);
+    ry = pdfText(doc, `סימוכין: ${meta.docNo}`, left + contentW * 0.5, dateTop, contentW * 0.5, { align: "right" });
+  }
+  y = Math.max(dy, ry) + 16;
+
+  // לכבוד
+  const recipient = letterTextBlock(extra.recipient);
+  if (recipient) {
+    doc.fontSize(11).fillColor("#0f172a");
+    y = pdfText(doc, "לכבוד", left, y, contentW, { align: "right" }) + 1;
+    doc.fontSize(11).fillColor("#0f172a");
+    y = pdfText(doc, recipient, left, y, contentW, { align: "right", lineGap: 2 }) + 16;
+  }
+
+  // הנדון: ממורכז, מודגש בצבע ובקו תחתון
+  const subject = letterTextBlock(extra.subject);
+  if (subject) {
+    const fs = 12.5;
+    const label = `הנדון: ${subject}`;
+    doc.fontSize(fs).fillColor(BLUE_DARK);
+    const lines = expandWrappedLines(doc, label, contentW * 0.86, { fontSize: fs });
+    for (const line of lines) {
+      const w = Math.min(contentW * 0.86, measureLogicalLine(doc, line, { fontSize: fs }));
+      drawLogicalRtlLine(doc, line, left, y, contentW, { align: "center", fontSize: fs, fillColor: BLUE_DARK });
+      const uy = y + fs * 1.18;
+      doc.save();
+      doc.moveTo(left + (contentW - w) / 2, uy).lineTo(left + (contentW + w) / 2, uy).lineWidth(0.8).strokeColor(BLUE_DARK).stroke();
+      doc.restore();
+      y += lineHeight(doc, fs) + 3;
+    }
+    y += 14;
+  }
+
+  // גוף המכתב: שורה אחר שורה, עם מעבר עמוד כשצריך
+  const body = letterTextBlock(extra.body || certificate.notes);
+  const bodyFs = 11;
+  const bodyGap = 4.5;
+  const pageBottom = bottomSafe - 6;
+  const newPage = () => {
+    doc.addPage();
+    doc.font("Hebrew");
+    return layout.contentTop;
+  };
+  if (body) {
+    doc.fontSize(bodyFs);
+    const lines = expandWrappedLines(doc, body, contentW, { fontSize: bodyFs });
+    for (const line of lines) {
+      const lh = lineHeight(doc, bodyFs) + bodyGap;
+      if (y + lh > pageBottom) y = newPage();
+      if (line) {
+        drawLogicalRtlLine(doc, line, left, y, contentW, { align: "right", fontSize: bodyFs, fillColor: "#1e293b" });
+        y += lh;
+      } else {
+        y += lh * 0.6; // רווח בין פסקאות
+      }
+    }
+    y += 18;
+  }
+
+  // סיום וחתימה בצד שמאל של הדף
+  const closing = letterTextBlock(extra.closing) || "בברכה,";
+  const sigW = 190;
+  const stampW = 170;
+  const stampH = 62;
+  const signer = letterTextBlock(extra.signerName) || inspectorStampName(inspector);
+  const signerTitle = letterTextBlock(extra.signerTitle);
+  const blockH = 22 + (extra.showStamp === false ? 26 : stampH + 8) + 34;
+  if (y + blockH > pageBottom) y = newPage();
+  const sx = left + 8;
+  doc.fontSize(11).fillColor("#0f172a");
+  y = pdfText(doc, closing, sx, y, sigW, { align: "center" }) + 6;
+  if (extra.showStamp !== false) {
+    const sigBuf = dataUrlToBuffer(certificate.signatureData);
+    const stampBuf = dataUrlToBuffer(inspector?.stampData);
+    const hasInspectorStampInfo = Boolean(
+      inspectorStampName(inspector) !== "—" || String(inspector?.licenseNo || "").trim() || String(inspector?.phone || "").trim()
+    );
+    drawStampAndSignature(doc, inspector, sx + (sigW - stampW) / 2, y, stampW, stampH, { stampBuf, sigBuf, hasInspectorStampInfo });
+    y += stampH + 8;
+  } else {
+    y += 26;
+  }
+  if (signer && signer !== "—") {
+    doc.fontSize(10.5).fillColor(BLUE_DARK);
+    y = pdfText(doc, signer, sx, y, sigW, { align: "center" });
+  }
+  if (signerTitle) {
+    doc.fontSize(9.5).fillColor(metaColor);
+    y = pdfText(doc, signerTitle, sx, y, sigW, { align: "center" });
+  }
+  return y;
+}
+
+/** לבדיקות: סדר ההנחה של קטעי שורה (מימין לשמאל) */
+export { buildLineTokens as _buildLineTokensForTest };

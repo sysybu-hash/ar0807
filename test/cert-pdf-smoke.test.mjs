@@ -257,3 +257,61 @@ test("water_heater untested checks are omitted from the report", () => {
   ]);
   assert.deepEqual(kept.map((c) => c.item), ["הארקת גוף הדוד"]);
 });
+
+// ── מכתב חופשי, טבלאות ארוכות וסדר טקסט מעורב ──────────────────────────────────
+const blankPngForLetter =
+  "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==";
+
+test("letter on the blank builds with subject and body", async () => {
+  const buf = await buildCertificatePdfBuffer({
+    certificate: {
+      ...baseCert,
+      docType: "letter",
+      facilityName: "סיום עבודות",
+      extra: {
+        ...defaultExtraForType("letter"),
+        recipient: "חברת הניהול\nלידי מר כהן",
+        subject: "סיום עבודות חשמל",
+        body: "פסקה ראשונה.\n\nפסקה שנייה עם 3×80A ו-30mA.",
+      },
+    },
+    inspector: { ...inspector, useBlankTemplate: true, blankTemplateData: blankPngForLetter },
+  });
+  assert.equal(buf.slice(0, 4).toString(), "%PDF");
+  const pageCount = (buf.toString("latin1").match(/\/Type\s*\/Page\b/g) || []).length;
+  assert.equal(pageCount, 1);
+});
+
+test("letter with a very long body continues on another page", async () => {
+  const body = Array.from({ length: 60 }, (_, i) => `שורה מספר ${i + 1} בגוף המכתב.`).join("\n");
+  const buf = await buildCertificatePdfBuffer({
+    certificate: { ...baseCert, docType: "letter", extra: { ...defaultExtraForType("letter"), subject: "בדיקה", body } },
+    inspector: { ...inspector, useBlankTemplate: true, blankTemplateData: blankPngForLetter },
+  });
+  const pageCount = (buf.toString("latin1").match(/\/Type\s*\/Page\b/g) || []).length;
+  assert.ok(pageCount >= 2, `expected 2+ pages, got ${pageCount}`);
+});
+
+test("long appliance table on the blank is not cut — it continues on page 2", async () => {
+  const appliances = Array.from({ length: 30 }, (_, i) => ({ assetId: `P-${i + 1}`, description: "מחשב", location: "חדר", result: "תקין", nextTestDate: "2027-01-01" }));
+  const buf = await buildCertificatePdfBuffer({
+    certificate: { ...baseCert, docType: "portable", extra: { ...defaultExtraForType("portable"), appliances } },
+    inspector: { ...inspector, useBlankTemplate: true, blankTemplateData: blankPngForLetter },
+  });
+  const pageCount = (buf.toString("latin1").match(/\/Type\s*\/Page\b/g) || []).length;
+  assert.ok(pageCount >= 2, `expected 2+ pages, got ${pageCount}`);
+});
+
+test("mixed Hebrew/Latin lines are ordered right-to-left with mirrored brackets", async () => {
+  const { _buildLineTokensForTest: tok } = await import("../certificate-pdf.mjs");
+  const order = (s) => tok(s).map((t) => t.text).join("");
+  // מימין לשמאל: "לולאת", רווח, "תקלה", רווח, סוגר (מוצג הפוך), LT, סוגר
+  assert.equal(order("לולאת תקלה (LT)"), "לולאת תקלה )LT(");
+  // "ו-IEC": האות ו מימין, אחריה המקף ואז IEC
+  assert.equal(order("ו-IEC"), "ו-IEC");
+  assert.deepEqual(tok("ו-IEC").map((t) => t.kind), ["hebrew", "neutral", "latin"]);
+  // שורה בלי עברית נשארת רצף אחד משמאל לימין
+  assert.deepEqual(tok(">200 MΩ").map((t) => t.text), [">200 MΩ"]);
+  // מספר עם יחידה נשאר שלם
+  assert.ok(tok("זרם 30mA").some((t) => t.text === "30mA"));
+});

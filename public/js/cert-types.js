@@ -1,5 +1,5 @@
 /** Client mirror of lib/cert-types.mjs */
-export const ALLOWED_DOC_TYPES = ["installation", "portable", "ev_charging", "water_heater"];
+export const ALLOWED_DOC_TYPES = ["installation", "portable", "ev_charging", "water_heater", "letter"];
 
 export const CERT_TYPES = {
   installation: {
@@ -29,6 +29,13 @@ export const CERT_TYPES = {
     shortLabel: "ויסות מים חמים",
     pdfTitle: "אישור ויסות טמפרטורת מים חמים בדוד",
     legalRef: "הגבלת טמפרטורת מים חמים בנקודות הצריכה — עד 45°C",
+  },
+  letter: {
+    id: "letter",
+    label: "מכתב / מסמך חופשי על הבלנק",
+    shortLabel: "מכתב חופשי",
+    pdfTitle: "",
+    legalRef: "",
   },
 };
 
@@ -83,6 +90,18 @@ export function defaultExtraForType(docType) {
       markingMethod: "מדבקה עם תאריך בדיקה",
       appliances: [],
       summary: "",
+    };
+  }
+  if (t === "letter") {
+    return {
+      ...base,
+      recipient: "",
+      subject: "",
+      body: "",
+      closing: "בברכה,",
+      signerName: "",
+      signerTitle: "",
+      showStamp: true,
     };
   }
   if (t === "water_heater") {

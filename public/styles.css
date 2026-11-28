@@ -2263,3 +2263,65 @@ body.focus-visible-enhanced *:focus-visible { outline: 4px solid #FF0 !important
   justify-content: center;
 }
 
+
+/* ===================================================================
+   כפתורים צפים: וואטסאפ ונגישות כבועות סמל בלבד, אחד מעל השני בפינה השמאלית התחתונה
+   (2026-11-28: הכפתור עם הכיתוב הסתיר תוכן)
+   =================================================================== */
+.fab-label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+.wa-floating > span {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+.wa-floating {
+  left: 1rem;
+  right: auto;
+  bottom: calc(4.6rem + env(safe-area-inset-bottom, 0px));
+  width: 3.1rem;
+  height: 3.1rem;
+  padding: 0;
+  justify-content: center;
+  gap: 0;
+  border-width: 2px;
+}
+.wa-floating svg { width: 1.6rem; height: 1.6rem; }
+.access-toolbar {
+  top: auto;
+  left: 1rem;
+  bottom: calc(1rem + env(safe-area-inset-bottom, 0px));
+  transform: none;
+}
+.access-main-btn {
+  width: 3.1rem;
+  height: 3.1rem;
+  padding: 0;
+  justify-content: center;
+  gap: 0;
+  border: 2px solid var(--gold);
+  border-radius: 999px;
+}
+.access-main-btn svg { width: 1.5rem; height: 1.5rem; }
+.access-panel {
+  top: auto;
+  bottom: 0;
+  left: calc(100% + 0.5rem);
+  transform: none;
+  margin: 0;
+}
+@media (max-width: 768px) {
+  .wa-floating { left: 0.75rem; right: auto; width: 2.9rem; height: 2.9rem; bottom: calc(4.2rem + env(safe-area-inset-bottom, 0px)); }
+  .access-toolbar { left: 0.75rem; bottom: calc(0.75rem + env(safe-area-inset-bottom, 0px)); }
+  .access-main-btn { width: 2.9rem; height: 2.9rem; }
+  .access-panel { left: calc(100% + 0.5rem); bottom: 0; max-height: 70vh; overflow-y: auto; }
+}

@@ -34,6 +34,16 @@ export function printDocTypeBody(doc) {
   const ex = doc.extra && typeof doc.extra === "object" ? doc.extra : {};
   const t = doc.docType || "installation";
 
+  // מכתב חופשי: לכבוד, הנדון וגוף המכתב
+  if (t === "letter") {
+    const nl2br = (s) => escapeHtml(String(s || "").trim()).replace(/\n/g, "<br>");
+    return `
+      ${ex.recipient ? `<p><b>לכבוד</b><br>${nl2br(ex.recipient)}</p>` : ""}
+      ${ex.subject ? `<p style="text-align:center;font-weight:700;text-decoration:underline">הנדון: ${escapeHtml(ex.subject)}</p>` : ""}
+      <div style="line-height:1.8">${nl2br(ex.body || doc.notes || "")}</div>
+      <p style="margin-top:1.5rem">${nl2br(ex.closing || "בברכה,")}</p>`;
+  }
+
   if (t === "portable") {
     const rows = (ex.appliances || []).map((a) => [
       a.assetId || "",
@@ -168,7 +178,8 @@ export function buildPrintDocHtml(doc, settings, { autoPrint = false, fmtDate } 
     }
   })();
   const issueDateHebrew = formatHebrewDateFull(ex.issueDate, doc.updatedAt || doc.createdAt);
-  const pdfTitle = CERT_TYPES[normalizeDocType(doc.docType)]?.pdfTitle || title;
+  const pdfTitle =
+    normalizeDocType(doc.docType) === "letter" ? "" : CERT_TYPES[normalizeDocType(doc.docType)]?.pdfTitle || title;
   const wfStr =
     ex.workflowStatus === "final"
       ? STR.statusFinal
